@@ -1,0 +1,967 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Flirttrainer</title>
+<meta name="robots" content="noindex">
+<meta name="ft-build" content="20261213051343">
+<meta name="theme-color" content="#7a1f3d">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#160e11);--ink:light-dark(#22161a,#f5ebe8);--mute:light-dark(#6d5a60,#b8a5aa);--wine:light-dark(#7a1f3d,#c94b74);--band:light-dark(#7a1f3d,#3a1220);--rose:light-dark(#fbebe6,#2a1a1e);--line:light-dark(#ecd6d0,#3d2a2f);--coral:#ff5a3c;--ok:light-dark(#1f7a4d,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Roboto,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:999px;min-height:44px;padding:0 18px;font-weight:600}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+header{position:sticky;top:0;z-index:5;padding-top:env(safe-area-inset-top)}
+header .wrap{min-height:64px}
+header a{font-size:22px;font-weight:500}
+#appBack{background:transparent;color:#fff;width:48px;padding:0;margin-left:-12px;font-size:24px}
+#stage .back{display:none}
+#aiState{display:none}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;border:0;padding:12px 8px calc(16px + env(safe-area-inset-bottom));background:var(--rose);display:grid;grid-template-columns:repeat(3,1fr);gap:0;box-shadow:0 -1px 3px rgba(0,0,0,.12)}
+#tabs button{background:transparent;color:var(--ink);display:grid;justify-items:center;gap:4px;padding:0;min-height:56px;font-size:12px;font-weight:600;border-radius:0}
+#tabs button .ic{width:64px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+#tabs button[aria-selected=true]{background:transparent;color:var(--ink)}
+#tabs button[aria-selected=true] .ic{background:var(--wine);color:#fff}
+#tabs svg{width:24px;height:24px;fill:currentColor}
+#stage{padding-bottom:140px!important}
+.dset select{max-width:100%}
+.card,.tree,.prompt,.scene{border-radius:12px}
+.chips button{border-radius:8px}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--band);color:#fff}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}
+header a{color:#fff;text-decoration:none;font-family:Roboto,system-ui,sans-serif;font-weight:700;font-size:20px}
+header small{opacity:.8;font-size:14px}
+</style>
+<header><div class="wrap hbar"><span class="hl"><button id="appBack" hidden aria-label="Zur Übersicht" onclick="location.hash=''">← Übersicht</button><a href="#" id="appTitle">Flirttrainer</a></span><span class="hr"><small id="aiState">Muster, Drill und Rollenspiel</small><button id="inst" hidden style="background:#fff;color:#7a1f3d">Installieren</button></span></div><nav id="stepNav" class="wrap" hidden aria-label="Stufen"><a id="prevSt" href="#"></a><a id="nextSt" href="#"></a></nav></header>
+<style>
+header{position:sticky;top:0;z-index:6;padding-top:env(safe-area-inset-top)}
+.hbar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:60px}
+.hl,.hr{display:flex;align-items:center;gap:8px;min-width:0}
+#appBack{background:rgba(255,255,255,.16);color:#fff;font-size:16px;font-weight:600;padding:0 16px;width:auto;margin-left:0;white-space:nowrap}
+#tabs[hidden]{display:none!important}
+#aiState{display:none}
+#stepNav{display:flex;justify-content:space-between;gap:8px;padding-bottom:10px}
+#stepNav[hidden]{display:none}
+#stepNav a{color:#fff;background:rgba(255,255,255,.16);border-radius:999px;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-size:14px;font-weight:600;max-width:49%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stepNav a.off{visibility:hidden}
+#stage .back,#nav2{display:none!important}
+#tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;margin:0;border:0;padding:10px 8px calc(14px + env(safe-area-inset-bottom));background:var(--rose);display:grid!important;grid-template-columns:repeat(3,1fr);gap:0;box-shadow:0 -1px 3px rgba(0,0,0,.12)}
+#tabs button{background:transparent;color:var(--ink);display:grid;justify-items:center;gap:4px;padding:0;min-height:56px;font-size:12px;font-weight:600;border-radius:0}
+#tabs button .ic{width:64px;height:32px;border-radius:16px;display:grid;place-items:center}
+#tabs button[aria-selected=true]{background:transparent;color:var(--ink)}
+#tabs button[aria-selected=true] .ic{background:var(--wine);color:#fff}
+#tabs svg{width:24px;height:24px;fill:currentColor}
+#stage{padding-bottom:140px!important}
+</style>
+
+<style>
+#home{padding-block:28px 48px}
+#home h1{font-size:clamp(30px,5vw,46px);margin-bottom:8px}
+#home .lead{color:var(--mute);max-width:62ch;margin:0 0 26px}
+.trees{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.tree{background:var(--rose);border-radius:22px;padding:22px 20px 14px}
+.tree h2{font-size:24px;color:var(--wine);margin-bottom:4px}
+.tree p{margin:0 0 14px;color:var(--mute);font-size:15px}
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path::before{content:"";position:absolute;left:21px;top:22px;bottom:22px;width:3px;background:var(--line);border-radius:3px}
+.path li a{display:grid;grid-template-columns:44px 1fr;gap:14px;align-items:center;padding:8px 0;text-decoration:none;color:inherit}
+.dot{width:44px;height:44px;border-radius:50%;background:var(--bg);border:3px solid var(--wine);position:relative;display:grid;place-items:center;font-weight:700;font-size:13px;color:var(--wine);z-index:1}
+.dot.done{background:var(--wine);color:#fff}
+.path b{display:block;font-size:17px}
+.path span{font-size:14px;color:var(--mute)}
+.bar{height:5px;background:var(--line);border-radius:5px;margin-top:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--coral);border-radius:5px}
+.path li a:hover b{color:var(--wine)}
+.bridge{font-size:14px;color:var(--mute);margin:6px 0 4px 58px}
+.bridge a{color:var(--wine);font-weight:600}
+</style>
+<main id="home" class="wrap">
+<style>#hero{height:clamp(170px,30vh,260px);margin:4px 0 6px;border-radius:24px;background:radial-gradient(circle at 50% 45%,#a8325a 0%,#7a1f3d 55%,#4a0f24 100%);position:relative;overflow:hidden;touch-action:pan-y}
+#hero canvas{display:block;width:100%;height:100%}</style>
+<div id="hero" aria-hidden="true"></div>
+<h1>Üben, bis es von allein kommt</h1>
+<p class="lead">Zwei Wege in der Reihenfolge, wie es im Leben passiert. Jede Stufe hat Muster mit Beispielen, einen Schnelldrill auf Zeit und ein Rollenspiel mit Rückmeldung. Was sitzt, füllt den Punkt.</p>
+<a class="ueben" href="#ueben"><b>Gespräch üben</b><span>Sie redet, du wählst die passende Methode und den Satz dazu – mit Einflüsterer und immer neuen Beispielen, in allen Lagen.</span></a>
+<div class="trees" id="trees"></div>
+<style>.srcs{margin-top:34px}.srcs h2{font-size:22px;margin-bottom:8px}.srcs ul{padding-left:18px;margin:0}.srcs li{margin:5px 0}.srcs a{color:var(--wine)}</style>
+<section class="srcs"><h2>Woher die Muster kommen</h2>
+<ul>
+<li><b>VV Dating</b>: <a href="https://www.youtube.com/watch?v=35XdAL3YRRU">Angstfrei ansprechen in 3 Schritten</a>, <a href="https://www.youtube.com/watch?v=So0FdioHEBU">Der erste Kuss Schritt für Schritt</a></li>
+<li><b>Andy Friday</b>: <a href="https://www.youtube.com/watch?v=C5m_F1oojBs">Körperkontakt beim Date</a>, <a href="https://www.youtube.com/watch?v=GDA1IuwV-Nw">Frauen richtig schreiben</a>, <a href="https://www.youtube.com/watch?v=UDLk_S4mJYM">Wenn sie dich testet</a></li>
+<li><b>Nina Deißler</b>: <a href="https://www.youtube.com/watch?v=G5mHVgx1FOg">Gesprächsthemen fürs erste Date</a>, <a href="https://www.youtube.com/watch?v=gMi1pGs4o-Q">So kannst auch du flirten lernen</a>, ihr Buch „Flirten“ (Wege ins Gespräch)</li>
+<li><b>VV Dating, weitere</b>: <a href="https://www.youtube.com/watch?v=rQw0UE2o51o">Gesprächsthemen-Rangliste</a>, <a href="https://www.youtube.com/watch?v=G3s4-gbc_9Y">Smalltalk in 4 Techniken</a>, <a href="https://www.youtube.com/watch?v=jrHyakv5WQQ">Frauen necken</a>, <a href="https://www.youtube.com/watch?v=kC1lrrSF3g0">3 Tipps für gute Gespräche</a>, <a href="https://www.youtube.com/watch?v=nikySUjXVTw">Was soll ich sagen?</a></li>
+<li><b>Andy Friday, weitere</b>: <a href="https://www.youtube.com/watch?v=usxEqvqAs7E">12 Fragen fürs erste Date</a>, <a href="https://www.youtube.com/watch?v=nY02SIVHJ4g">Nie wieder ohne Gesprächsstoff</a>, <a href="https://www.youtube.com/watch?v=IpsWrpJ0lCc">Der Moment, in dem du führen musst</a></li>
+<li><b>Matthias Pöhm</b> (Schlagfertigkeit, auf Flirten übertragen): <a href="https://www.youtube.com/watch?v=xa3siEoo4B8">7 Universal-Konter</a>, <a href="https://www.youtube.com/watch?v=LsLjXdbFuIY">5 Geheimtipps</a>, <a href="https://www.youtube.com/watch?v=_R4ikKqI5XQ">Kontern mit Beispielen</a>, <a href="https://www.youtube.com/watch?v=MrbnEPP1Pgs">Die Block-Methode</a></li>
+</ul></section>
+</main>
+
+<style>
+#stage{padding-block:22px 60px}
+.back{color:var(--wine);font-weight:600;text-decoration:none;display:inline-block;min-height:44px;line-height:44px}
+#stage h1{font-size:clamp(28px,4.5vw,42px);margin:2px 0 8px}
+.goal{color:var(--mute);max-width:66ch;margin:0 0 18px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px;border-bottom:2px solid var(--line);padding-bottom:12px}
+.tabs button{background:var(--rose);color:var(--ink)}
+.tabs button[aria-selected=true]{background:var(--wine);color:#fff}
+.nav2{display:flex;justify-content:space-between;gap:12px;margin-top:34px;flex-wrap:wrap}
+.nav2 a{color:var(--wine);font-weight:600;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+</style>
+<main id="stage" class="wrap" hidden>
+<a class="back" href="#">← Alle Stufen</a>
+<div id="stTree" style="color:var(--mute);font-size:14px"></div>
+<h1 id="stName"></h1>
+<p class="goal" id="stGoal"></p>
+<div class="tabs" role="tablist" id="tabs">
+<button role="tab" data-t="muster"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg></span><span>Muster</span></button>
+<button role="tab" data-t="drill"><span class="ic"><svg viewBox="0 0 24 24"><path d="M7 2v11h3v9l7-12h-4l4-8z"/></svg></span><span>Drill</span></button>
+<button role="tab" data-t="spiel"><span class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v12H5.2L4 17.2zm2 3v2h12V7zm0 4v2h8v-2z"/></svg></span><span>Gespräch</span></button>
+</div>
+<section id="panel"></section>
+<div class="nav2" id="nav2"></div>
+</main>
+
+<style>
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px}
+.card{border:2px solid var(--line);border-radius:18px;padding:18px}
+.card h3{font-size:19px;margin-bottom:6px}
+.card .idea{color:var(--mute);margin:0 0 10px;font-size:15px}
+.src{display:inline-block;font-size:12px;font-weight:600;color:var(--wine);background:var(--rose);border-radius:999px;padding:2px 10px;margin-bottom:8px}
+.card ul{margin:0 0 12px;padding-left:18px}
+.card li{margin:6px 0}
+.card li.new{color:var(--wine)}
+.ghost{background:transparent;border:2px solid var(--wine);color:var(--wine)}
+.prim{background:var(--wine);color:#fff}
+.hot{background:var(--coral);color:#fff}
+.note{font-size:13px;color:var(--mute)}
+</style>
+
+<style>
+.drill{max-width:760px}
+.dset{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px;font-size:14px}
+.dset select{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--bg);padding:0 10px;font-size:16px}
+.prompt{background:var(--rose);border-radius:20px;padding:22px;margin-bottom:12px}
+.prompt .k{font-size:13px;color:var(--mute);margin-bottom:6px}
+.prompt .she{font-family:Roboto,system-ui,sans-serif;font-size:clamp(20px,3vw,26px);line-height:1.25}
+.timer{height:8px;background:var(--line);border-radius:8px;overflow:hidden;margin:10px 0 14px}
+.timer i{display:block;height:100%;width:100%;background:var(--coral);transform-origin:left}
+.row{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap}
+textarea{flex:1 1 260px;min-height:56px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px;font-size:16px;resize:vertical}
+.mic{width:48px;padding:0;background:var(--rose);color:var(--wine);font-size:20px}
+.mic.on{background:var(--coral);color:#fff}
+.reveal{margin-top:14px;border-left:4px solid var(--wine);padding:4px 0 4px 14px}
+.reveal ul{padding-left:18px;margin:6px 0}
+.judge{margin-top:12px;background:var(--rose);border-radius:14px;padding:12px 14px;font-size:15px}
+.judge b{color:var(--wine)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.ok{background:var(--ok);color:#fff}
+.opts button.mittel{border-color:#e0a100;background:color-mix(in srgb,#e0a100 10%,var(--bg))}
+.opts button b{display:block}
+.opts small.why{color:var(--ink);opacity:.8;margin-top:6px}
+.tq{font-size:18px;margin:16px 0 8px}
+.more-list{margin:8px 0 0;padding-left:18px}.more-list li{margin:6px 0}
+.own{margin:16px 0 6px}.own summary{cursor:pointer;color:var(--wine);font-weight:600;min-height:44px;display:flex;align-items:center}
+.ueben{display:block;background:var(--wine);color:#fff;text-decoration:none;border-radius:20px;padding:20px 22px;margin:0 0 22px}
+.ueben b{display:block;font-size:22px;margin-bottom:4px}.ueben span{opacity:.9}
+.opts{display:grid;gap:10px;margin:4px 0 6px}
+.opts button{text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:12px 14px;font-weight:500;min-height:56px;line-height:1.4}
+.opts button.richtig{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--bg))}
+.opts button.falsch{border-color:#d93025;background:color-mix(in srgb,#d93025 10%,var(--bg))}
+.opts small{display:block;font-weight:400;color:var(--mute);margin-top:4px}
+
+.stat{font-size:14px;color:var(--mute);margin-top:10px}
+</style>
+
+<style>
+.spiel{max-width:820px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.chips button{background:var(--rose);color:var(--ink);font-weight:500;text-align:left;border-radius:14px;padding:8px 14px}
+.chips button[aria-pressed=true]{background:var(--wine);color:#fff}
+.scene{background:var(--rose);border-radius:16px;padding:14px 16px;margin-bottom:14px;font-size:15px}
+.log{display:flex;flex-direction:column;gap:10px;margin-bottom:14px}
+.msg{max-width:85%;padding:10px 14px;border-radius:18px;white-space:pre-wrap}
+.msg.her{background:var(--rose);align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{background:var(--wine);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.fb{align-self:flex-end;max-width:85%;font-size:14px;border:2px dashed var(--line);border-radius:14px;padding:10px 12px}
+.fb b{color:var(--wine)}
+.fb ul{margin:4px 0;padding-left:18px}
+.mood{font-size:13px;color:var(--mute);align-self:flex-start}
+.toggle{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.toggle input{width:22px;height:22px;accent-color:var(--wine)}
+</style>
+
+<script>
+function startApp(){
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const LS={get(k,d){try{const v=localStorage.getItem("ft."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("ft."+k,JSON.stringify(v))}catch(e){}window.ftPush&&ftPush(k)}};
+
+const E="Abgeleitet aus dem Leitfaden",VV="VV Dating",ND="Nina Deißler",AF="Andy Friday",PO="Matthias Pöhm";
+
+const TREES=[
+{id:"leben",name:"Echtes Leben",sub:"Vom ersten Blick bis zum Abend danach.",stages:[
+{id:"moment",n:"Der Moment",z:"Erkennen, dass es passt, und losgehen, bevor die Angst größer wird.",
+m:[
+{n:"Ein Flirt sagt nur: Ich find dich gut",q:ND,i:"Mehr muss ein Flirt am Anfang nicht sagen. Das geht mit Blick, Lächeln, einem Kompliment oder einem Hilfsangebot. Sagt sie nein, gibt es tausend Gründe, und nur einer hat mit dir zu tun.",b:["Längerer Blick und ein Lächeln – das ist schon ein Flirt.","„Darf ich dir einen Tipp geben? Der Kaffee hier ist gut, der Kuchen ist besser.“","Sie reagiert nicht: Vielleicht hatte sie einen schlechten Tag oder ist vergeben. Weiter."]},
+{n:"Frag nicht dich, frag sie",q:ND,i:"Schaut sie her und du weißt nicht, wie es gemeint ist, frag nicht dich selbst. Bleib mit dem Blick bei ihr, mit der Haltung „Wie meinst du das?“. Dann bleibst du in Verbindung statt im Kopf.",b:["Blick halten, leicht fragend lächeln, statt wegzuschauen und zu grübeln.","Übung für eine Woche: Menschen, die du attraktiv findest, bewusst anschauen und dich dabei gut fühlen – ohne etwas zu tun."]},
+{n:"Ihr Blick ist die Einladung",q:E,i:"Schaut sie zweimal her oder hält den Blick, gehst du innerhalb weniger Sekunden hin. Je länger du wartest, desto mehr Angst baut sich auf und desto mehr sinkt ihr Interesse.",b:["Sie schaut im Café zweimal rüber: aufstehen und hingehen, nicht erst austrinken.","Im Supermarkt kurzer Blick und Lächeln am Regal: ansprechen, solange ihr im selben Gang seid.","An der Bar hält sie den Blick: zurücklächeln, Glas nehmen, rübergehen."]},
+{n:"Ruhig und fest",q:E,i:"Sprich als Aussage, die Stimme geht am Ende nicht nach oben. Langsamer, als du denkst. Ruhiger Blickkontakt.",b:["„Hi.“ – kurze Pause, Lächeln – „Du bist mir gerade aufgefallen.“","Statt „Äh, sorry, darf ich dich kurz was fragen?“ lieber „Hey, kurz Hallo sagen.“","Hände aus den Taschen, Schultern locker, du stehst ihr zugewandt, nicht seitlich auf dem Sprung."]},
+{n:"Den richtigen Moment nehmen",q:E,i:"Nicht, wenn sie telefoniert oder rennt. In der vollen Bahn lieber beim Aussteigen oder am Bahnsteig.",b:["Sie telefoniert: warten, bis sie auflegt, dann direkt hin.","Volle Bahn: beim Aussteigen neben ihr gehen: „Ich wollte das nicht vor dreißig Leuten machen. Hi, ich bin Daniel.“","Sie ist mit einer Freundin unterwegs: beide begrüßen, die Freundin nicht übergehen."]},
+{n:"Gegen die Angst",q:E,i:"Das Ziel ist nur, Hallo zu sagen. Alles danach ist Zugabe. Mit jeder Wiederholung wird es leichter, wie beim Zehnmeterbrett.",b:["Innerer Satz: „Ich sag nur Hallo. Was danach kommt, ist Bonus.“","„Auf keinem Grabstein steht: starb an einem Korb.“","Kleiner Einstieg zum Warmwerden: drei Leuten am Tag ein kurzes, freundliches Wort sagen, egal wem."]},
+{n:"Aufwärmen in drei Stufen",q:VV,i:"Schritt für Schritt statt gleich ins kalte Wasser. Erst merken, dass nichts Schlimmes passiert, dann steigern.",b:["Stufe 1: Frauen nach dem Weg fragen, bedanken, weitergehen: „Hier muss irgendwo ein Zara sein – weißt du, wo der ist?“","Stufe 2: Nach dem Weg fragen und nach dem ersten Satz freundlich unterbrechen: „Eine Sekunde – eigentlich ist das egal. Ich wollte dich nur ansprechen, weil du mir gefällst. Ich bin Daniel.“ Nur bei Frauen, die schon freundlich reagiert haben.","Stufe 3: Direkt hin, mit klarem Kompliment, ruhiger Stimme und festem Blick."]},
+{n:"Gedanken lenken, dann losgehen",q:E,i:"Statt auszumalen, was schiefgeht, an das denken, was gut laufen kann. Dann wirklich gehen – nicht schlendern, nicht noch eine Runde drehen.",b:["Vorher kurz mit irgendwem reden: Uhrzeit fragen, Weg zum Café. Das sind deine Aufwärmsätze.","Innerer Satz: „Gleich freut sie sich über mein Kompliment.“","Nicht zum dritten Mal am Brunnen vorbeigehen oder die Schuhe binden. Lächeln und in normalem Tempo hin."]}
+],
+d:[
+{s:"Eine Frau schaut kurz her, du weißt nicht, ob sie dich meint.",g:["Blick halten, fragend lächeln. Lächelt sie zurück: hingehen."],p:"Frag nicht dich, frag sie"},
+{s:"Sie lächelt nicht zurück und schaut weg.",g:["Abhaken, ohne es persönlich zu nehmen – es gibt tausend Gründe. Nächste Gelegenheit."],p:"Ein Flirt sagt nur: Ich find dich gut"},
+{s:"Sie schaut dich in der Bahn zweimal an. In zwei Stationen steigst du aus.",g:["Jetzt aufstehen und hingehen: „Ich steig gleich aus, aber ich wollte dir noch Hallo sagen. Ich bin Daniel.“","Beim Aussteigen neben ihr: „Du hast mich zweimal angeschaut, da musste ich wenigstens Hallo sagen.“"],p:"Ihr Blick ist die Einladung"},
+{s:"Im Café sitzt sie allein mit Laptop, sie hat kurz hochgeschaut und gelächelt.",g:["Hingehen, wenn sie kurz aufschaut: „Ich will dich nicht lange stören. Du hast eben gelächelt, und ich hätte mich geärgert, wenn ich nichts sage. Ich bin Daniel.“"],p:"Ihr Blick ist die Einladung"},
+{s:"Du stehst seit einer Minute da und überlegst. Was sagst du dir?",g:["„Ich sag nur Hallo. Los.“ – und sofort losgehen, ohne weiter zu überlegen.","„Schlimmstenfalls sagt sie nein und ich hab eine gute Geschichte.“"],p:"Gegen die Angst"},
+{s:"Sie telefoniert gerade an der Bushaltestelle.",g:["Warten, bis sie auflegt, dann direkt hin, bevor der Bus kommt.","Nicht ins Telefonat reinreden, kurz Blickkontakt halten und lächeln, dann nach dem Auflegen hin."],p:"Den richtigen Moment nehmen"},
+{s:"Sie ist mit einer Freundin unterwegs.",g:["Beide anlächeln: „Hey, ihr zwei. Kurz: Du bist mir aufgefallen“ – zu ihr – „und ich wollte Hallo sagen. Ich bin Daniel.“ Der Freundin auch die Hand geben."],p:"Den richtigen Moment nehmen"},
+{s:"Du willst heute üben, traust dich aber noch nicht an ein Kompliment.",g:["Drei Frauen nach dem Weg fragen, bedanken, weitergehen. Mehr nicht.","Nach dem Weg fragen und bei einer, die freundlich reagiert, unterbrechen: „Eigentlich wollte ich dich nur ansprechen, weil du mir gefällst.“"],p:"Aufwärmen in drei Stufen"},
+{s:"Du gehst auf sie zu und wirst immer langsamer.",g:["Weiter in normalem Tempo, lächeln, keine Extrarunde. Der erste Satz liegt schon bereit."],p:"Gedanken lenken, dann losgehen"},
+{s:"Sie fragt dich zurück nach dem Weg, nachdem du gefragt hast. Du merkst, sie ist freundlich.",g:["„Ehrlich gesagt ist mir der Weg egal. Ich wollte dich einfach kennenlernen. Ich bin Daniel.“"],p:"Aufwärmen in drei Stufen"}
+],
+sz:[{t:"Café, sie schaut zweimal",s:"Ein Café am Nachmittag. Sie sitzt allein mit einem Buch, hat zweimal zu ihm herübergeschaut und kurz gelächelt. Er geht zu ihr."},{t:"Supermarkt",s:"Supermarkt nach Feierabend. Sie steht am Weinregal und liest Etiketten. Blickkontakt beim Vorbeigehen. Er spricht sie an."}]},
+
+{id:"einstieg",n:"Der Einstieg",z:"Die ersten zwei Sätze. Es zählt weniger der Satz als deine Ruhe dabei.",
+m:[
+{n:"Fünf Wege ins Gespräch",q:ND,i:"Eine Frage zum Auswählen, eine Einstiegsfrage, um Hilfe oder Empfehlung bitten oder sie anbieten, ein Kompliment, eine Gemeinsamkeit ansprechen. Für jede Lage passt einer davon.",b:["Auswahl: „Kurze Frage: Welchen von den beiden Weinen würdest du nehmen?“","Einstiegsfrage: „Bist du öfter hier? Ich such noch das beste Café der Gegend.“","Empfehlung erbitten: „Du siehst aus, als kennst du dich aus – welches Buch hier lohnt sich?“","Gemeinsamkeit: „Wir warten offenbar beide schon ewig auf diesen Bus.“"]},
+{n:"Was dir an ihr auffällt",q:VV,i:"Achte auf kleine Details und sprich sie an. Das zeigt Aufmerksamkeit und gibt sofort ein persönliches Thema. Nur Positives, und Persönliches wie die Bedeutung eines Tattoos erst nach ein paar Minuten.",b:["„Deine Socken haben genau die Farbe deiner Schnürsenkel. Hast du da extra drauf geachtet?“","„Du hast einen leichten Akzent – wo kommst du ursprünglich her?“","Nach ein paar Minuten: „Hat dein Tattoo eine Bedeutung?“"]},
+{n:"Situation, Absicht, Name",q:E,i:"Du greifst kurz auf, was gerade los ist, sagst, warum du kommst, und endest mit deinem Namen. Auf den Namen weiß sie sofort, was sie antworten soll.",b:["„Hey, ich weiß, du bist gerade auf dem Sprung, aber du bist mir aufgefallen, und ich hätte mich geärgert, wenn ich nichts sage. Ich bin Daniel.“","„Ich hab dich eben an der Kasse gesehen und fand dich einfach sympathisch. Ich wollte Hallo sagen. Daniel.“","„Ich sitz da drüben schon eine Weile und hab überlegt, ob ich rüberkomme. Jetzt bin ich hier. Ich bin Daniel.“","„Hey, du bist mir gerade aufgefallen, du gefällst mir richtig gut. Hi, ich bin Daniel – wer bist du?“"]},
+{n:"Aus der Situation heraus",q:E,i:"Etwas, das gerade passiert oder das sie in der Hand hat, als Aufhänger. Gern als Vermutung statt als Frage.",b:["„Du siehst aus, als wüsstest du, welcher Wein hier nicht nach Kopfschmerzen schmeckt.“","„Ehrliche Meinung: Ist das Buch so gut, wie das Cover tut?“","„Du bist die Erste hier, die genauso genervt auf die Anzeigetafel guckt wie ich.“","„Ich brauch eine zweite Meinung: Ist die Avocado reif oder ist das ein Stein?“"]},
+{n:"Spielerisch",q:E,i:"Ein kleines Spiel bricht das Eis. Der Satz ist egal, es geht nur darum, dass ein Gespräch in Gang kommt.",b:["„Rot oder Blau?“ – „Rot.“ – „Warum Rot?“ – sie erklärt – „Okay, war nur Blödsinn. Hi, ich bin Daniel.“","„Kurze Umfrage, dauert zehn Sekunden: Hund oder Katze?“","„Ich hab eine Wette mit mir laufen, ob du eher Kaffee- oder Teetyp bist.“"]},
+{n:"Kompliment mit Grund",q:E,i:"Ein Kompliment wirkt, wenn es konkret ist und du sagst, warum. Lieber Stil, Ausstrahlung oder Auftreten als Körper.",b:["„Ich find deinen Style richtig gut, vor allem die Jacke. Das sieht nach jemandem aus, der weiß, was er will.“","„Du hast eine ruhige Ausstrahlung, das fällt in dem Trubel hier richtig auf.“","„Du hast so ein ansteckendes Lachen, das hört man bis zum Gemüseregal.“"]},
+{n:"Klar sagen, dass sie dir gefällt",q:VV,i:"Nicht „Ich find dich sympathisch“, sondern deutlich: Du gefällst mir. Ruhige Stimme, Blick in die Augen, nicht nach oben oder unten.",b:["„Hey, stopp mal ganz kurz. Ich hab dich gerade da hinten gesehen, du bist voll mein Typ. Ich wollte dich einfach kennenlernen. Ich bin Daniel.“","„Ich hab dich gerade gesehen und dachte: Wenn ich jetzt nicht Hallo sage, ärgere ich mich den ganzen Tag. Du gefällst mir richtig gut.“"]},
+{n:"Einfach aussprechen, was gerade ist",q:E,i:"Kein magischer Spruch nötig. Sag ehrlich, was gerade los ist und was dir gefällt.",b:["„Hey, ich weiß, du genießt gerade deinen Latte macchiato, aber ich muss einfach mal rüberkommen und Hallo sagen. Du gefällst mir echt gut, und ich hätte mich geärgert, wenn ich nicht wenigstens Hi gesagt hätte. Ich bin Daniel – wie heißt du?“","„Ich hab mir ehrlich gesagt nicht überlegt, was ich sage. Aber du bist mir aufgefallen. Wer bist du?“"]},
+{n:"Kleiner Tipp im Vorbeigehen",q:AF,i:"Situative Einstiege sind oft die schönsten: ein nützlicher Satz, dann kurz abwarten, ob sie einsteigt.",b:["Am Gemüseregal: „Wenn du richtig gute Avocados suchst – die da hinten sind ein Traum. Und günstiger.“ – sie bedankt sich – „Gern. Und ich bin Daniel.“","Im Café an der Theke: „Nimm den Käsekuchen, nicht den Brownie. Vertrau mir.“"]}
+],
+d:[
+{s:"Bushaltestelle, der Bus hat schon zehn Minuten Verspätung.",g:["„Wir warten offenbar beide schon ewig. Wollen wir wetten, wer zuerst aufgibt?“"],p:"Fünf Wege ins Gespräch"},
+{s:"Sie trägt auffällige Ohrringe in Form kleiner Erdbeeren.",g:["„Ich muss das fragen: Sind die Erdbeeren ein Statement oder Liebe zum Obst?“"],p:"Was dir an ihr auffällt"},
+{s:"Buchhandlung, ihr steht beide vor dem Krimiregal.",g:["„Du siehst aus, als liest du viel Krimis. Welchen davon würdest du mir empfehlen?“"],p:"Fünf Wege ins Gespräch"},
+{s:"Buchhandlung. Sie blättert in einem Reiseführer über Portugal.",g:["„Portugal? Lass mich raten: Lissabon, weil alle Lissabon sagen.“","„Du siehst aus wie jemand, der nicht nur Strand will. Hi, ich bin Daniel.“"],p:"Aus der Situation heraus"},
+{s:"Sie wartet an der Ampel neben dir, gut gekleidet, Kopfhörer um den Hals.",g:["„Hey, kurz bevor es grün wird: Du bist mir aufgefallen, ich find deinen Style richtig gut. Ich bin Daniel.“"],p:"Situation, Absicht, Name"},
+{s:"Supermarkt. Sie steht unschlüssig vor dem Käseregal.",g:["„Ich sag dir jetzt, welcher der beste ist, und du musst mir vertrauen. Den hier.“","„Du guckst so ernst, als ginge es um eine Lebensentscheidung.“"],p:"Aus der Situation heraus"},
+{s:"Bar. Sie steht mit einer Freundin an der Theke und lacht laut.",g:["„Ihr habt hier eindeutig am meisten Spaß. Was hab ich verpasst? Ich bin Daniel.“"],p:"Situation, Absicht, Name"},
+{s:"Im Park. Sie sitzt auf einer Bank mit einem Kaffee.",g:["„Rot oder Blau?“ – sie antwortet – „Gute Wahl. War Quatsch. Hi, ich bin Daniel.“","„Du hast dir die beste Bank im Park gesucht. Ich wollte nur Hallo sagen.“"],p:"Spielerisch"},
+{s:"Fitnessstudio, sie macht gerade Pause und trinkt.",g:["Kurz und respektvoll: „Ich will dich nicht beim Training stören, aber du bist mir aufgefallen. Ich bin Daniel.“ – und dann ihr Tempo abwarten."],p:"Situation, Absicht, Name"},
+{s:"Fußgängerzone. Sie kommt dir entgegen, du hast drei Sekunden.",g:["„Hey, stopp mal ganz kurz. Ich hab dich gerade gesehen, du bist voll mein Typ. Ich wollte dich kennenlernen. Ich bin Daniel.“"],p:"Klar sagen, dass sie dir gefällt"},
+{s:"Café. Sie sitzt mit ihrem Latte macchiato am Fenster.",g:["„Ich weiß, du genießt gerade deinen Kaffee, aber ich musste einfach rüberkommen und Hallo sagen. Ich bin Daniel – wie heißt du?“"],p:"Einfach aussprechen, was gerade ist"},
+{s:"Supermarkt. Sie greift nach den Avocados.",g:["„Wenn du richtig gute suchst – die da hinten sind besser. Und günstiger.“ – lächeln, kurz warten, ob sie einsteigt."],p:"Kleiner Tipp im Vorbeigehen"}
+],
+sz:[{t:"Supermarkt, Weinregal",s:"Supermarkt nach Feierabend. Sie steht am Weinregal. Er spricht sie an."},{t:"Buchhandlung",s:"Eine Buchhandlung am Samstag. Sie blättert in einem Reiseführer. Er spricht sie an."},{t:"Bar mit Freundin",s:"Eine Bar am Freitagabend. Sie steht mit einer Freundin an der Theke. Er kommt dazu."}]},
+
+{id:"reaktion",n:"Ihre erste Reaktion",z:"Ob freundlich, kurz oder abweisend: nicht rechtfertigen, gelassen bleiben, auf gleicher Höhe antworten.",
+m:[
+{n:"Ein Nein hat tausend Gründe",q:ND,i:"Sie ist vergeben, hatte einen schlechten Tag, ist traurig oder du bist einfach nicht ihr Typ. Das sagt nichts darüber, ob du ein guter Typ bist.",b:["„Alles klar. Dann wünsch ich dir noch einen schönen Tag.“ – und mit gutem Gefühl weitergehen."]},
+{n:"Nicht rechtfertigen",q:E,i:"Wer sich erklärt oder entschuldigt, macht sich kleiner. Lächeln und in gleicher Stärke zurückgeben.",b:["„Wer will das wissen?“ – „Oh, du kommst aber nicht oft aus dem Haus, oder?“","„Ich werd nicht gern angesprochen.“ – „Sollst du auch nicht. Aber wenn mal einer kommt, der cool ist, musst du doch mal mit ihm reden.“","„Ich hätte dich auch lieber romantisch angesprochen, aber du musst ja hier im Supermarkt rumlaufen.“"]},
+{n:"Überspitzen",q:E,i:"Du nimmst ihren Test und übertreibst ihn so, dass es lustig wird.",b:["„Machst du das öfter?“ – „Jeden Dienstag, Punkt sechs. Du bist pünktlich.“","„Bist du immer so direkt?“ – „Nein, normalerweise bin ich noch viel schlimmer.“"]},
+{n:"Umdrehen",q:E,i:"Du gibst ihr den Ball spielerisch zurück.",b:["„Ist das jetzt eine Anmache?“ – „Kommt drauf an, ob sie funktioniert.“","„Du bist ja frech.“ – „Du hast angefangen, mich so anzugucken.“"]},
+{n:"Würdevoll gehen",q:E,i:"Bleibt sie kühl, gehst du freundlich. Das hinterlässt einen guten Eindruck und schützt dein Selbstwertgefühl.",b:["„Alles gut, ich lass dich. War trotzdem schön, dich kurz zu sehen.“","„Ich hab einen Freund.“ – „Glück für ihn. Schönen Tag noch.“"]},
+{n:"Tests sind Flirtversuche",q:AF,i:"Neckt oder prüft sie dich, will sie flirten. Du musst keinen perfekten Spruch finden: Blick halten, grinsen, kurze Pause – oft reicht das. Oder ihr einfach recht geben und es übertreiben.",b:["„Stolperst du da manchmal?“ – kurze Pause, grinsen – „Ständig.“","„Bist du sicher, dass du das hinkriegst?“ – „Nein. Aber ich seh gut dabei aus.“","„Ich hab gerade keine Zeit.“ – kein Hinterherlaufen, kein Spruch: „Alles gut, dann ein andermal.“"]},
+{n:"Steht in der Gebrauchsanweisung",q:PO,i:"Standardantworten, die du dir einprägst und auf vieles passen. Im Flirt immer mit Lächeln, nie herablassend.",b:["„Bist du immer so frech?“ – „Steht so in der Gebrauchsanweisung.“","„Du bist ja ganz schön von dir überzeugt.“ – „Danke für die Info, wär mir gar nicht aufgefallen.“","„Warum sprichst du mich an?“ – „Steht in der Gebrauchsanweisung. Seite eins: nette Frauen ansprechen.“"]},
+{n:"Übertreiben, absurd begründen, falsch verstehen",q:PO,i:"Drei Werkzeuge für Schlagfertigkeit: Vorwurf maßlos zugeben, eine absurde Begründung geben oder absichtlich falsch verstehen. Sprich es als einen Block, ohne Zögern, dann lächeln.",b:["Übertreiben: „Du sprichst bestimmt jede an.“ – „Jede. Heute schon die Kassiererin, zwei Tauben und einen Laternenpfahl. Du bist die Erste, die antwortet.“","Absurde Begründung: „Warum ausgerechnet ich?“ – „Mein Horoskop hat gesagt: Heute Frau mit grüner Jacke.“","Falsch verstehen: „Kannst du überhaupt kochen?“ – „Wasser. Heißes Wasser ist meine Spezialität.“"]},
+{n:"Mit einer Rückfrage antworten",q:PO,i:"Eine Gegenfrage hält dich ruhig und gibt dir Zeit.",b:["„Machst du das öfter?“ – „Was genau – Frauen ansprechen oder Avocados kaufen?“","„Du bist bestimmt ein Aufreißer.“ – „Woran hast du das gemerkt – an der Jacke?“"]}
+],
+d:[
+{s:"„Wer will das wissen?“",g:["„Oh, du kommst nicht oft raus, oder?“ – lächelnd","„Jemand, der sich das gerade getraut hat.“"],p:"Nicht rechtfertigen"},
+{s:"„Machst du das öfter?“",g:["„Nur bei Frauen, die so gucken wie du.“","„Heute zum ersten Mal. Merkt man das?“","„Jeden Dienstag, Punkt sechs. Du bist pünktlich.“"],p:"Überspitzen"},
+{s:"„Ich hab einen Freund.“",g:["„Glück für ihn. War schön, dich kurz kennenzulernen.“","„Okay, dann kein Heiratsantrag heute. Schönen Tag noch.“"],p:"Würdevoll gehen"},
+{s:"„Ich werd nicht gern auf der Straße angesprochen.“",g:["„Sollst du auch nicht. Aber wenn mal einer kommt, der cool ist, musst du doch mal mit ihm reden.“"],p:"Nicht rechtfertigen"},
+{s:"„Ist das jetzt eine Anmache?“",g:["„Ein bisschen. Ist das schlimm?“","„Eine schlechte. Die gute kommt noch.“"],p:"Umdrehen"},
+{s:"„Haha, wie süß.“",g:["„Süß ist die Stufe vor charmant. Ich arbeite dran.“","„Süß nehm ich. Für den Anfang.“"],p:"Überspitzen"},
+{s:"Sie sagt nur „Hm, okay“ und schaut weg.",g:["„Ich merk schon, ich hab dich mitten im Einkaufsplan erwischt. Ich lass dich, war schön.“"],p:"Würdevoll gehen"},
+{s:"„Bist du immer so frech?“",g:["„Steht so in der Gebrauchsanweisung.“","„Nur dienstags. Du hast Glück.“"],p:"Steht in der Gebrauchsanweisung"},
+{s:"„Du sprichst bestimmt jede an.“",g:["„Jede. Heute schon die Kassiererin, zwei Tauben und einen Laternenpfahl. Du bist die Erste, die antwortet.“"],p:"Übertreiben, absurd begründen, falsch verstehen"},
+{s:"„Warum ausgerechnet ich?“",g:["„Mein Horoskop hat gesagt: heute die mit der grünen Jacke.“","„Weil du die Einzige bist, die hier nicht aufs Handy starrt.“"],p:"Übertreiben, absurd begründen, falsch verstehen"},
+{s:"„Du bist ja ganz schön von dir überzeugt.“",g:["„Danke für die Info, wär mir gar nicht aufgefallen.“ – grinsen","„Einer muss es ja sein.“"],p:"Steht in der Gebrauchsanweisung"},
+{s:"„Stolperst du da nicht manchmal?“",g:["Kurze Pause, Blick halten, grinsen: „Ständig.“"],p:"Tests sind Flirtversuche"},
+{s:"„Du bist bestimmt ein Aufreißer.“",g:["„Woran hast du das gemerkt – an der Jacke?“","„Nur mittwochs. Heute bin ich ganz harmlos.“"],p:"Mit einer Rückfrage antworten"}
+],
+sz:[{t:"Sie testet",s:"Er hat sie gerade auf der Straße angesprochen. Sie ist skeptisch und testet ihn mit einer schnippischen Bemerkung.",st:"Wer will das wissen?"},{t:"Sie ist kurz angebunden",s:"Er hat sie im Supermarkt angesprochen. Sie antwortet knapp und wirkt beschäftigt.",st:"Hm. Hallo."},{t:"Sie freut sich",s:"Er hat sie im Café angesprochen. Sie lächelt und ist offen.",st:"Oh, hi! Ich bin Lena."}]},
+
+{id:"gespraech",n:"Gespräch führen",z:"Kein Verhör. Du greifst auf, was sie sagt, erzählst selbst etwas und fragst nach Gefühlen statt nach Fakten.",
+m:[
+{n:"Zwei, drei Startfragen – und selbst antworten",q:VV,i:"Hab ein paar Fragen parat, damit das Gespräch nicht in den ersten Sekunden hakt. Aber nicht abfragen: Jede Frage beantwortest du auch selbst.",b:["„Was machst du gerade hier?“ – sie antwortet – „Ich bin eigentlich nur für einen Kaffee rein und hänge jetzt seit einer Stunde hier.“","„Wohnst du hier?“ – „Ja.“ – „Ich auch. Also eigentlich ein Viertel weiter, aber hier ist der bessere Kaffee.“"]},
+{n:"Mit dem arbeiten, was sie sagt",q:VV,i:"Statt die nächste Frage zu suchen, nimm ihr Thema auf und vertiefe es. Aus zwei Informationen kann ein ganzes Gespräch werden.",b:["Sie: „Ich komm aus Brasilien und wohne seit ein paar Jahren in der Schweiz.“ – „Krasser Unterschied. Was vermisst du mehr – das Wetter oder die Leute?“","Sie: „Ich bin aus Berlin.“ – „Ach, Großstadtfrau. Ich war schon öfter da. Wohnst du mitten drin oder eher außerhalb?“"]},
+{n:"Raten lassen",q:VV,i:"Nicht jede Frage sachlich beantworten. Lass sie raten – dann denkt sie mit, und es wird ein Spiel statt eines Vorstellungsgesprächs.",b:["„Wie alt bist du?“ – „Was schätzt du?“","„Was machst du beruflich?“ – „Rat mal. Kleiner Tipp: Es hat mit Computern zu tun, aber ich trag keinen Kapuzenpulli.“","„Woher kommst du?“ – „Was glaubst du?“"]},
+{n:"Freies Assoziieren",q:AF,i:"Dir fällt genug ein – du filterst es nur weg. Nimm alles, was du siehst, hörst oder was sie gerade gesagt hat, als Sprungbrett zum nächsten Thema.",b:["Mikrofon im Lokal → „Warst du schon mal beim Karaoke? Was ist dein Song?“","Ihr Ring → „Woher hast du den?“ – „Von meiner Mutter.“ – „Schenkt ihr euch öfter was?“","Sie sagt „Partymaus“ → „Bist du eine Partymaus?“"]},
+{n:"Welche Themen tragen",q:VV,i:"Gut: was dir an ihr auffällt, Reisen (lustige Erlebnisse statt Hotelfakten), Freunde und Hobbys, für viele Frauen auch Sternzeichen. Mittel: Job nur kurz, Träume erst ab dem Date. Schwach: Filme und Serien. Tabu am Anfang: frühere Beziehungen.",b:["Reisen: „In Thailand hab ich an einer Bude bestellt, ohne zu wissen was – es waren gegrillte Insekten.“","Sternzeichen: „Was bist du für ein Sternzeichen? Und – ganz wichtig – kennst du deinen Aszendenten?“","Fragt sie nach deiner Ex: „Es hat irgendwann nicht mehr gepasst.“ – und Thema wechseln, nie schlecht über sie reden."]},
+{n:"Nicht beeindrucken wollen",q:VV,i:"Wer ständig erzählt, was er erreicht hat, wirkt verkrampft. Rede über das, was dir Spaß macht – deine Stimmung überträgt sich auf sie.",b:["Statt Erfolge aufzählen: von etwas erzählen, wofür du brennst.","Ein kleiner wiederkehrender Spaß reicht, keine auswendig gelernten Witze."]},
+{n:"Das „Auch“",q:E,i:"Sie erzählt etwas, du knüpfst mit einem eigenen kleinen Erlebnis an und gibst den Ball zurück.",b:["Sie: „Ich war letztes Jahr in Japan.“ – „Ich war auch mal richtig weit weg, Kanada, und hab danach drei Wochen gebraucht, bis ich wieder normal geschlafen hab. Was hat dich in Japan am meisten überrascht?“","Sie: „Ich hab einen Hund.“ – „Ich bin mit Hunden aufgewachsen, unserer hat mal einen ganzen Kuchen vom Tisch geklaut. Was für einer ist deiner?“"]},
+{n:"Vermutung statt Frage",q:E,i:"Rate etwas über sie. Liegt es daneben, erzählt sie trotzdem, und es klingt nach Interesse statt nach Fragebogen.",b:["„Du siehst aus wie jemand, der beruflich mit Menschen zu tun hat.“","„Lass mich raten: Du bist die, die im Freundeskreis alle Reisen plant.“","„Ich wette, du hast mehr Pflanzen zu Hause, als du zugeben willst.“"]},
+{n:"Gefühl statt Fakt",q:E,i:"Nicht „Was arbeitest du?“, sondern wie es ihr damit geht. Gefühle schaffen Nähe, Fakten nicht.",b:["„Macht dir dein Job eigentlich Spaß, oder machst du den nur fürs Geld?“","„Was war der beste Moment deiner Woche?“","„Was hat dich hierher verschlagen?“"]},
+{n:"Rückgriff",q:E,i:"Du kommst später auf etwas zurück, das sie früher gesagt hat. Das zeigt, dass du zugehört hast, und wird schnell zum Insider.",b:["„Ach stimmt, du bist ja die Reiseplanerin. Dann planst du gleich, wo wir hingehen.“","„Sagt die Frau, deren Hund Kuchen klaut.“"]},
+{n:"Nicht nur fragen, nicht nur reden",q:E,i:"Halbe-halbe. Nach jeder Frage etwas von dir. Und ehrlich prüfen, ob ihr zusammenpasst.",b:["„Ich frag dich hier aus wie beim Vorstellungsgespräch. Okay, Ausgleich: Frag du mich was.“","„Bei mir ist es eher umgekehrt: Ich arbeite gern lange und brauch dann am Wochenende Ruhe.“"]},
+{n:"Fragen leicht anders stellen",q:ND,i:"Dieselbe Frage, nur etwas anders gestellt, wird sofort interessanter. Erzähl gern zuerst selbst eine kleine Geschichte, dann frag.",b:["Statt „Was sind deine Hobbys?“: „Was machst du in deiner Freizeit, um aufzutanken?“","„Meer oder Berge – und warum?“","„Was ist ein Ort, an den du unbedingt noch mal willst?“","„Gibt es etwas, das du schon lange mal machen wolltest?“"]},
+{n:"Gemeinsames Gefühl statt gleiches Hobby",q:ND,i:"Ihr müsst nicht dasselbe machen. Verbindend ist, wenn ihr dasselbe Gefühl sucht – Freiheit, Neues entdecken, Ruhe – auf verschiedenen Wegen.",b:["„Du wanderst, ich fahr Motorrad – aber ich glaub, wir suchen beide dasselbe: einfach mal den Kopf frei kriegen.“","„Was ist das Gefühl, wegen dem du das machst?“"]},
+{n:"Raus aus der sicheren Zone",q:E,i:"Nur sichere Fragen langweilen beide. Sag auch mal etwas Gewagtes und red ihr nicht nach dem Mund – das zeigt, dass du es ehrlich meinst.",b:["„Du bist so cool und smart, und dann sagst du sowas? Ich hatte gerade angefangen, dich zu mögen.“","„Sorry, ich hätte dir eben zuhören sollen, aber ich war kurz abgelenkt, als du so gelacht hast.“","„Mutige Stiefel. Was hast du heute noch vor?“"]},
+{n:"Selbst merken und ansprechen",q:ND,i:"Hast du zu viel geredet oder bist du schüchtern, sag es offen und mit Humor.",b:["„Oh Gott, ich merk gerade, ich hab dich die letzten zwanzig Minuten vollgetextet. Jetzt du.“","„Ich brauch immer ein bisschen Anwärmzeit. Wenn man mich näher kennt, bin ich richtig nett.“"]}
+],
+d:[
+{s:"„Ich komm aus Brasilien, lebe aber schon ein paar Jahre hier.“",g:["„Krasser Wechsel. Was vermisst du mehr – das Wetter oder die Leute?“","„Dann bist du bestimmt die Einzige hier, die im Winter wirklich friert.“"],p:"Mit dem arbeiten, was sie sagt"},
+{s:"„Und, was machst du so beruflich?“",g:["„Rat mal. Kleiner Tipp: Es hat mit Computern zu tun, aber ich trag keinen Kapuzenpulli.“"],p:"Raten lassen"},
+{s:"„Wie alt bist du eigentlich?“",g:["„Was schätzt du?“ – grinsen, sie raten lassen."],p:"Raten lassen"},
+{s:"Im Lokal steht eine Karaoke-Anlage.",g:["„Ehrliche Frage: Warst du schon mal beim Karaoke? Was ist dein Song?“"],p:"Freies Assoziieren"},
+{s:"„Was war eigentlich mit deiner letzten Beziehung?“",g:["„Es hat irgendwann nicht mehr gepasst.“ – lächeln, Thema wechseln: „Viel spannender: Wohin geht dein nächster Urlaub?“"],p:"Welche Themen tragen"},
+{s:"Dir fällt gerade nichts ein. Sie trägt einen auffälligen Ring.",g:["„Der Ring ist schön. Hat der eine Geschichte?“"],p:"Freies Assoziieren"},
+{s:"„Ich arbeite in der Pflege.“",g:["„Respekt. Das stell ich mir anstrengend und schön zugleich vor. Was ist der Teil, für den du es machst?“","„Dann bist du bestimmt die Ruhigste, wenn's irgendwo chaotisch wird.“"],p:"Gefühl statt Fakt"},
+{s:"„Am Wochenende bin ich eher so der Couch-Typ.“",g:["„Ich auch, aber ich tu immer so, als wär ich produktiv. Was läuft gerade bei dir?“","„Endlich ehrlich. Alle anderen erzählen nur vom Wandern.“"],p:"Das „Auch“"},
+{s:"„Ich komm eigentlich aus Hamburg.“",g:["„Ich wette, du vermisst das Wasser mehr als die Leute.“","„Und dann ausgerechnet Münster? Was hat dich hergebracht?“"],p:"Vermutung statt Frage"},
+{s:"„Ich mach gerade eine Weiterbildung.“",g:["„Freiwillig oder weil der Chef geschoben hat?“","„Ich auch, ich hab mich selbst reingeschubst. Macht's dir Spaß?“"],p:"Gefühl statt Fakt"},
+{s:"„Ich war gestern auf einem Konzert.“",g:["„Du siehst aus, als hättest du ganz vorne gestanden.“","„Was war der Moment, wo du Gänsehaut hattest?“"],p:"Vermutung statt Frage"},
+{s:"Das Gespräch stockt, beide schweigen kurz.",g:["Rückgriff: „Jetzt sag mal ehrlich, der Kuchen-Hund – wie oft passiert das?“","„Ich frag dich die ganze Zeit aus. Jetzt du: Frag mich irgendwas.“"],p:"Rückgriff"},
+{s:"„Ich mach gern Yoga und lese viel.“",g:["„Und was davon machst du, wenn du richtig auftanken musst?“","„Lass mich raten: Yoga für den Körper, Bücher, um woanders zu sein.“"],p:"Fragen leicht anders stellen"},
+{s:"Sie sagt etwas, das du ziemlich daneben findest, etwa „Sport ist was für Leute ohne Hobbys“.",g:["„Du bist so cool und smart, und dann sagst du sowas? Ich hatte gerade angefangen, dich zu mögen.“ – mit Grinsen"],p:"Raus aus der sicheren Zone"},
+{s:"Du merkst, dass du seit Minuten nur von dir erzählst.",g:["„Oh Gott, ich hab dich gerade komplett vollgetextet. Jetzt du – was machst du, um runterzukommen?“"],p:"Selbst merken und ansprechen"},
+{s:"„Ich fahr gern Motorrad.“",g:["„Ich glaub, ich weiß, warum: Das ist dieses Gefühl, einfach mal den Kopf frei zu kriegen, oder? Bei mir ist das Kochen.“"],p:"Gemeinsames Gefühl statt gleiches Hobby"}
+],
+sz:[{t:"Café, schon im Gespräch",s:"Sie unterhalten sich seit zwei Minuten im Café. Sie ist freundlich, erzählt aber nur kurz. Er soll das Gespräch tragen.",st:"Ich bin eigentlich nur kurz hier, mein Kaffee zum Mitnehmen dauert."},{t:"Party bei Freunden",s:"Eine Geburtstagsparty bei gemeinsamen Bekannten. Sie stehen in der Küche.",st:"Und woher kennst du Jonas?"}]},
+
+{id:"flirt",n:"Necken und Flirten",z:"Aus einem netten Gespräch wird ein Flirt: spielerisch so tun, als wäre man verliebt, und sie ein bisschen necken.",
+m:[
+{n:"Necken, wenn du sie kennst",q:VV,i:"Aufziehen macht Flirts spannender, aber erst, wenn du sie ein bisschen kennst – etwa auf dem Date. Leicht anfangen und steigern, nie beleidigend. Und nur, weil du Lust drauf hast, nicht als Technik.",b:["Sie achtet sehr auf ihr Aussehen: kurz komisch schauen – „Warte, ist das ein Fleck?“ – „Nur Spaß.“","Sie ist sehr ordentlich: „Du hast bestimmt einen Ordner für deine Ordner.“"]},
+{n:"Flirten über Dritte",q:AF,i:"Frag nach Erlebnissen mit anderen und flirte darüber – das ist leicht und trotzdem eindeutig.",b:["„Was war die beste Anmache, die du je bekommen hast?“ – „An seiner Stelle wär ich auch nervös gewesen.“","„Kochst du mir dein Leibgericht mal?“ – „Wenn du dich weiterhin so gut benimmst, schauen wir mal.“"]},
+{n:"Überspitzen",q:E,i:"Etwas, das sie sagt, maßlos übertreiben.",b:["„Ich kann gar nicht kochen.“ – „Okay, das war's dann wohl mit uns.“","„Ich bin total chaotisch.“ – „Gut, ich hatte schon Angst, du bist perfekt.“"]},
+{n:"Das Pärchen-Spiel",q:E,i:"So tun, als wärt ihr schon ein Paar. Das schafft spielerisch Nähe.",b:["„Ich trinke nur Tequila.“ – „Gut, dann tun wir so, als wären wir zehn Jahre verheiratet und du bestellst für uns beide.“","„Dann ist klar, wer bei uns abspült.“","„Schatz, wir sind spät dran, die Kinder warten.“ – beim Losgehen"]},
+{n:"Gespielt ablehnen",q:E,i:"Du drehst die Rolle um: Nicht du läufst ihr hinterher, sie muss dich ein bisschen überzeugen.",b:["„Ich hab eine Wette laufen, sieben Tage nichts mit niemandem. Wenn ich die nicht hätte, wärst du sowas von mein Typ.“","„Hör auf, so zu lächeln, ich muss mich hier konzentrieren.“","„Du bist mir ein bisschen zu nett. Wo ist der Haken?“"]},
+{n:"Nicht verteidigen",q:E,i:"Neckt sie dich, nimmst du es an und spielst mit, statt dich zu erklären.",b:["„Du bist ja frech.“ – „Du grinst trotzdem.“","„Du hast echt einen komischen Humor.“ – „Und du lachst die ganze Zeit drüber.“"]},
+{n:"Echtes Kompliment",q:E,i:"Mitten im Flirt ein ehrlicher, ruhiger Satz wirkt stärker als zehn Witze.",b:["„Ich find's schön, wie du von deiner Arbeit erzählst. Man merkt, dass es dir wichtig ist.“","„Du hast echt schöne Augen, wenn du lachst.“"]}
+],
+d:[
+{s:"„Was war die beste Anmache, die du je bekommen hast?“ – fragst du, sie erzählt eine Geschichte.",g:["„Okay, der hat die Latte hoch gelegt. Ich bin jetzt ein bisschen nervös.“"],p:"Flirten über Dritte"},
+{s:"Sie erzählt, dass sie ihre Bücher nach Farben sortiert.",g:["„Du hast bestimmt auch einen Ordner für deine Ordner.“ – grinsen"],p:"Necken, wenn du sie kennst"},
+{s:"„Ich bin total chaotisch.“",g:["„Gut, ich hatte schon Angst, du bist perfekt.“","„Dann verbieten wir dir ab jetzt, Termine zu machen. Ich übernehme.“"],p:"Überspitzen"},
+{s:"„Ich kann gar nicht kochen.“",g:["„Okay, das war's dann wohl mit uns.“ – lachen","„Dann ist klar, wer bei uns abspült.“"],p:"Das Pärchen-Spiel"},
+{s:"„Du bist ja frech.“",g:["„Du hast angefangen.“","„Und du grinst trotzdem.“"],p:"Nicht verteidigen"},
+{s:"„Ich bin eigentlich sehr schüchtern.“",g:["„Hab ich gemerkt, du hast mich schon dreimal unterbrochen.“","„Das ist die schlechteste Tarnung, die ich je gesehen hab.“"],p:"Überspitzen"},
+{s:"„Ich trinke nur Tequila.“",g:["„Gut, dann tun wir so, als wären wir zehn Jahre verheiratet und du bestellst für uns beide.“"],p:"Das Pärchen-Spiel"},
+{s:"„Du bist echt witzig.“",g:["„Ich weiß. Aber danke, dass du es sagst.“ – grinsen","„Warte ab, bis ich müde bin. Dann wird's richtig schlimm.“"],p:"Nicht verteidigen"},
+{s:"„Was machst du, wenn ich jetzt einfach gehe?“",g:["„Dann erzähl ich allen, dass du vor mir geflüchtet bist.“","„Dann weißt du nie, wie die Geschichte ausgeht.“"],p:"Umdrehen"}
+],
+sz:[{t:"Bar, es läuft gut",s:"Bar, sie unterhalten sich seit zehn Minuten und lachen. Jetzt soll aus dem Gespräch ein Flirt werden.",st:"Okay, du bist lustiger, als ich dachte."},{t:"Sie neckt ihn",s:"Auf einer Party. Sie neckt ihn wegen seines Outfits.",st:"Hast du dich extra für heute so schick gemacht?"}]},
+
+{id:"nummer",n:"Nummer und Verabredung",z:"Wenn es gut läuft: konkret werden, einen Grund geben und gehen, wenn es am schönsten ist.",
+m:[
+{n:"Im richtigen Moment führen",q:AF,i:"Führen heißt nicht dauernd bestimmen, sondern in den entscheidenden Momenten eine Idee haben. Sagt sie zum Abschied „Sehen wir uns mal?“, ist das dein Moment. Und sprich es als Aussage, die Stimme geht am Ende nicht hoch.",b:["Sie: „War schön, dich kennenzulernen. Sehen wir uns mal?“ – Nicht „Bestimmt, ciao“, sondern: „Lass uns Nummern tauschen.“","Ein Auto kommt: „Komm, wir gehen kurz zur Seite.“ – Hand leicht an ihren Rücken."]},
+{n:"Konkret vorschlagen",q:E,i:"Nicht „Wir können ja mal…“, sondern Tag und Idee.",b:["„Ich muss gleich los, aber ich würd das gern weiterführen. Gib mir deine Nummer, dann gehen wir nächste Woche einen Kaffee trinken.“","„Donnerstag, nach der Arbeit, der kleine Italiener am Markt. Bist du dabei?“"]},
+{n:"Mit Grund aus dem Gespräch",q:E,i:"Du hängst den Vorschlag an etwas, das ihr besprochen habt.",b:["„Du schuldest mir noch die Geschichte mit dem Hund. Kaffee am Wochenende?“","„Du wolltest mir doch den besten Käse der Stadt zeigen. Das machen wir.“"]},
+{n:"Gehen, wenn es am schönsten ist",q:E,i:"Lieber mit einem guten Gefühl aufhören als warten, bis das Gespräch einschläft.",b:["„Ich hör jetzt auf, solange du mich noch gut findest. Schreib mir.“","„Ich muss los, aber das war der beste Einkauf seit Langem.“"]},
+{n:"Rücksicht als Übergang",q:E,i:"Wenn ihr ungünstig steht (Kälte, sie hat es eilig), nimm das als Anlass für ein Treffen.",b:["„Ich will dich gar nicht in der Kälte aufhalten. Hast du mal Lust, was trinken zu gehen, wenn du gerade nicht frierst?“","„Du bist auf dem Sprung, ich will dich nicht aufhalten. Gib mir deine Nummer, dann reden wir in Ruhe weiter.“"]},
+{n:"Nummer statt Instagram",q:E,i:"Instagram ist unverbindlich. Wenn sie lieber Instagram will, nimm es locker an, aber schlag das Treffen gleich mit vor.",b:["„Instagram ist für Fotos. Ich will dich lieber auf einen Kaffee einladen. Gib mir deine Nummer.“","„Okay, dann Instagram, aber ich schreib dir wegen Donnerstag.“"]}
+],
+d:[
+{s:"„War echt schön, dich kennenzulernen. Sehen wir uns mal?“",g:["„Lass uns Nummern tauschen.“ – als Aussage, nicht als Frage."],p:"Im richtigen Moment führen"},
+{s:"„Ich muss jetzt leider los.“",g:["„Ich auch. Gib mir schnell deine Nummer, dann machen wir weiter, wo wir gerade sind.“"],p:"Konkret vorschlagen"},
+{s:"„Gib mir doch deinen Instagram.“",g:["„Kann ich machen, aber ich will dich lieber auf einen Kaffee einladen. Nummer?“"],p:"Nummer statt Instagram"},
+{s:"„Ich weiß nicht, ich kenn dich ja gar nicht.“",g:["„Eben. Darum ja ein Kaffee, kein Urlaub.“","„Genau dafür ist ein erstes Treffen da. Eine Stunde, öffentlicher Ort, du kannst jederzeit gehen.“"],p:"Konkret vorschlagen"},
+{s:"„Ich hab diese Woche total viel zu tun.“",g:["„Dann nächste Woche. Welcher Tag ist bei dir am entspanntesten?“"],p:"Konkret vorschlagen"},
+{s:"„Klar, gerne!“",g:["Nummer eintippen, kurz anklingeln, lächeln: „Super. Ich meld mich heute noch.“ – und dann wirklich gehen."],p:"Gehen, wenn es am schönsten ist"}
+],
+sz:[{t:"Nach gutem Gespräch",s:"Supermarkt, sie unterhalten sich seit fünf Minuten an der Kasse, es läuft gut. Er will ihre Nummer und ein Treffen.",st:"Oh, ich bin dran."},{t:"Sie zögert",s:"Café, gutes Gespräch, aber sie ist vorsichtig, als es um ein Treffen geht.",st:"Ich weiß nicht so recht, ich treff mich eigentlich nicht mit Fremden."}]},
+
+{id:"date",n:"Das erste Date",z:"Lockerer Ort, ehrliches Interesse, ein bisschen Spannung. Und auf ihre kleinen Tests gelassen reagieren.",
+m:[
+{n:"Das Fragen-Spiel",q:AF,i:"Mach ein Spiel draus: „Ich hab eine Liste mit Fragen gefunden, mit denen ein Date angeblich nie langweilig wird. Spielen wir das?“ Abwechselnd fragen, gern zwei Antworten geben.",b:["„Was hat dich in letzter Zeit richtig glücklich gemacht?“","„Wofür bist du heute dankbar?“","„In welches Jahr würdest du reisen, wenn du könntest?“","„Was ist dein Leibgericht – und kannst du es kochen?“","„Was erfahren Menschen erst nach einer Weile über dich?“","„Was ist dir mal richtig peinlich passiert, worüber du heute lachst?“","„Was sollte jemand, der dich liebt, über dich verstehen?“","„Würdest du ins All fliegen, wenn du ein Jahr dort bleiben müsstest?“"]},
+{n:"Ort und Ablauf",q:E,i:"Kleiner Tisch statt großer Abstand. Kurz halten, lieber mit zwei Stationen (Kaffee, dann ein kurzer Spaziergang).",b:["„Wir starten mit einem Kaffee, und wenn du mich nicht langweilig findest, zeig ich dir danach den schönsten Weg am Wasser.“","Beim Italiener den kleinen Tisch nehmen, nebeneinander oder über Eck statt gegenüber."]},
+{n:"Tiefere Fragen",q:E,i:"Fragen, die über Smalltalk hinausgehen und etwas über sie zeigen.",b:["„Wofür würdest du alles stehen und liegen lassen?“","„Was hast du als Kind werden wollen, und was ist davon übrig?“","„Was ist etwas, das man bei dir erst nach Monaten merkt?“"]},
+{n:"Ihre Tests",q:E,i:"Gelassen, ehrlich und mit einem Augenzwinkern. Nicht verteidigen, nicht ausweichen.",b:["„Warum bist du noch Single?“ – „Ich war wählerisch. Ich glaub, das lohnt sich gerade.“","„Was suchst du eigentlich?“ – „Jemanden, mit dem es sich leicht anfühlt. Und du?“"]},
+{n:"Kleine Sätze, die Nähe schaffen",q:E,i:"Zwischendurch zeigen, dass dir der Abend gefällt, ohne es zu übertreiben.",b:["„Ich find's gerade richtig schön mit dir.“","„Okay, du bist offiziell interessanter, als dein Profil vermuten ließ.“","„Ich merk gerade, dass ich gar nicht auf die Uhr geschaut hab.“"]},
+{n:"Gemeinsam Pläne spinnen",q:E,i:"Gedanklich etwas zusammen machen. Das fühlt sich schon wie ein Wir an.",b:["„Wenn wir nach Lissabon fahren, bist du für die Restaurants zuständig, ich für die Verspätungen.“","„Dann gehen wir das nächste Mal klettern und du rettest mich.“"]},
+{n:"Worum es beim ersten Date geht",q:ND,i:"Nur darum, ob ihr Spaß miteinander habt und einen Draht findet. Keine Beziehungsbedingungen abfragen (Kinder, Heiraten, in fünf Jahren). Und du prüfst genauso, ob du sie magst.",b:["Statt „Willst du Kinder?“: „Wovon träumst du, hast es dich aber noch nicht getraut?“","„Was tust du, wenn dir langweilig ist?“","„Gibt es ein Buch oder einen Film, der dich verändert hat?“","Achte nebenbei darauf, wie sie mit der Bedienung umgeht – das sagt mehr als jede Frage."]},
+{n:"Ehrlich, wenn es nicht passt",q:ND,i:"Läuft es zäh, sprich es freundlich an statt durchzuhalten. Vielleicht ist sie nur nervös.",b:["„Ich hab das Gefühl, wir sind nicht ganz auf derselben Wellenlänge. Geht's dir auch so?“","„Sei mir nicht böse, aber ich hab das Gefühl, du bist gerade gar nicht richtig hier. Alles okay?“"]},
+{n:"Filtern statt Prüfungen bestehen",q:AF,i:"Du musst nicht jeden Test bestehen. Beide finden nur heraus, ob ihr zusammenpasst. Wer so denkt, ist entspannter.",b:["„Was suchst du?“ – ehrlich und kurz antworten, dann zurückfragen: „Und du?“","Wenn sie dich herausfordert: Blick halten, lächeln, mitspielen – sie flirtet."]}
+],
+d:[
+{s:"Das Gespräch plätschert. Du willst ein Spiel starten.",g:["„Ich hab eine Liste mit Fragen gefunden, mit denen ein Date angeblich nie langweilig wird. Spielen wir das?“"],p:"Das Fragen-Spiel"},
+{s:"„Ich koche total gern Lasagne.“",g:["„Kochst du sie mir mal?“ – sie grinst – „Ich bring auch den Nachtisch mit.“"],p:"Das Fragen-Spiel"},
+{s:"„Warum bist du eigentlich noch Single?“",g:["„Ich war wählerisch. Ich glaub, das lohnt sich gerade.“","„Ich hab drauf gewartet, dass mir eine Frau im Supermarkt Käse empfiehlt.“"],p:"Ihre Tests"},
+{s:"„Was suchst du eigentlich?“",g:["„Jemanden, mit dem es sich leicht anfühlt und der mich auch mal aus der Ruhe bringt. Und du?“"],p:"Ihre Tests"},
+{s:"„Ich bin eigentlich nicht so der Date-Typ.“",g:["„Gut, dann ist das hier kein Date. Nur zwei Leute, die zufällig zusammen Kaffee trinken.“"],p:"Ihre Tests"},
+{s:"„Erzähl mal was über dich.“",g:["Kurz eine kleine Geschichte statt Lebenslauf: „Letzte Woche hab ich versucht, Brot zu backen. Der Rauchmelder fand's super.“"],p:"Gemeinsam Pläne spinnen"},
+{s:"Es ist kurz still, sie rührt in ihrem Kaffee.",g:["„Was hast du als Kind werden wollen?“","„Ich find's gerade richtig schön mit dir. Auch wenn's kurz still ist.“"],p:"Tiefere Fragen"},
+{s:"„Machst du das öfter, so Dates?“",g:["„Mit Frauen, die mir den Käse erklären? Nein, das ist eine Premiere.“"],p:"Ihre Tests"},
+{s:"Dir liegt die Frage „Willst du eigentlich Kinder?“ auf der Zunge.",g:["Lieber: „Wovon träumst du, hast es dich aber noch nicht getraut?“"],p:"Worum es beim ersten Date geht"},
+{s:"Sie antwortet nur einsilbig, seit zwanzig Minuten.",g:["„Sei mir nicht böse, aber ich hab das Gefühl, du bist gerade gar nicht richtig hier. Alles okay?“"],p:"Ehrlich, wenn es nicht passt"},
+{s:"„Was machst du so in deiner Freizeit?“",g:["„Kochen, wenn ich runterkommen will, und Motorrad, wenn ich den Kopf frei brauche. Und du – was machst du, um aufzutanken?“"],p:"Worum es beim ersten Date geht"}
+],
+sz:[{t:"Café, erstes Date",s:"Erstes Date in einem Café. Sie haben sich vor drei Tagen im Supermarkt kennengelernt. Sie ist freundlich, ein bisschen nervös, testet ihn hin und wieder.",st:"Hi! Sorry, ich bin ein paar Minuten zu spät."},{t:"Weinbar, sie testet",s:"Erstes Date in einer Weinbar nach einem Chat in einer Dating-App. Sie ist selbstbewusst und testet ihn gern.",st:"Und, bist du genauso wie in deinem Profil?"}]},
+
+{id:"naehe",n:"Annäherung und Körperkontakt",z:"Wie ein Echolot: kleines Signal senden, auf die Antwort achten. Stufe für Stufe, nie aus dem Nichts.",
+m:[
+{n:"Neutraler Start",q:E,i:"Berührungen, die selbstverständlich wirken.",b:["Bei der Pointe deiner Geschichte kurz ihren Oberarm antippen: „Du wirst nicht glauben, was dann passiert ist.“","„Komm, hak dich mal ein, wir machen auf Lady und Gentleman.“","Nach etwas Lustigem eine kurze Umarmung: „Ach komm her, du bist super.“"]},
+{n:"Etwas näher",q:E,i:"Wenn das Neutrale gut ankommt.",b:["Ihre Hand nehmen: „Du hast aber schöne Nägel.“ – und sie liegen lassen, wenn sie mag.","An der Tür die Hand leicht an ihren unteren Rücken.","Beim Gehen wie selbstverständlich ihre Hand nehmen."]},
+{n:"Lesen",q:E,i:"Lehnt sie sich hinein, lässt die Hand liegen, spielt mit deinen Fingern: weiter. Verspannt sie oder zieht weg: sofort lassen, ohne beleidigt zu sein.",b:["Sie zieht die Hand weg: locker weiterreden, später neu versuchen.","Sie lehnt sich an dich: einen Moment so lassen, nicht gleich mehr wollen."]},
+{n:"Der Kuss",q:E,i:"Am Ende eines guten Abends. Pause, Blick, näher kommen. Wenn sie bleibt: küssen. Oder ehrlich fragen.",b:["Kurze Pause, Blick auf ihre Lippen, wieder in die Augen, langsam näher.","„Ich würd dich jetzt gern küssen.“","„Darf ich?“ – ruhig, nicht unsicher."]},
+{n:"Von Anfang an richtig",q:VV,i:"Begrüßung mit Umarmung statt Handschlag – sonst wirkt es wie ein Vorstellungsgespräch. Im Café über Eck oder nebeneinander sitzen, nicht gegenüber am großen Tisch.",b:["Sie kommt an: kurz und herzlich umarmen, „Schön, dass du da bist.“","Platz wählen: „Komm, setzen wir uns hier ans Eck, da ist es gemütlicher.“"]},
+{n:"Drei Signale, dass sie bereit ist",q:VV,i:"Sie lacht viel, auch über mittelmäßige Witze. Sie kommt immer näher, Schultern oder Handrücken berühren sich. Es gibt scheinbar zufällige Berührungen. Dann ist es Zeit für Körperkontakt.",b:["Sie rutscht näher und dreht sich dir zu: Hand nehmen oder Arm um sie legen.","Sie stupst dich an, weil du sie geneckt hast: zurückstupsen, grinsen."]},
+{n:"Entspannt, aber bestimmt",q:VV,i:"Nicht danach greifen, nicht in Zeitlupe anschleichen. Hand nehmen und einfach weiterreden, als wäre es das Normalste der Welt. Und nicht dauernd berühren – Phasen mit und ohne.",b:["Ihre Hand nehmen, weitererzählen, nach einer Weile wieder loslassen.","Arm um sie legen, wenn ihr nebeneinander sitzt – ohne Kommentar."]},
+{n:"Stufen der Berührung",q:AF,i:"Neutral: Hand, High Five, kurz mit dem Handrücken an den Unterarm bei einer Idee. Dann Oberarm, unterer Rücken beim Durchgehen, Umarmung (kurz, aufrecht, nicht vorbeugen). Zweite Stufe: Schulter an Schulter, tuscheln, füßeln, ein Haar aus dem Gesicht. Immer erst kurz, dann länger, wenn sie lächelt.",b:["Kurz mit dem Handrücken an ihren Unterarm: „Hast du eigentlich gestern das Spiel gesehen?“","Daumenringen: „Na komm, mich besiegst du nie.“","Schulter an Schulter tuscheln: „Schau nicht hin, aber die zwei da drüben sind bestimmt auch beim ersten Date.“","„Warte, du hast da ein Haar.“ – kurz aus dem Gesicht streichen."]},
+{n:"Nähe geben, Raum geben",q:AF,i:"Begehren entsteht, wenn du Nähe schenkst und dann wieder Raum lässt. Gefällt ihr etwas, nicht steigern, sondern genau so weitermachen. Zieht sie zurück, sofort aufhören.",b:["Hand kurz auf ihren Oberschenkel bei einer Idee, dann wieder weg und weiterreden.","Händchenhalten kurz versuchen. Mag sie es nicht: „Alles gut, gar kein Problem.“","Küssen eher nach zwei Dritteln des Dates als ganz am Ende – dann ist der Druck weg."]},
+{n:"Der Kuss Schritt für Schritt",q:VV,i:"Nicht bis zum Abschied warten, sondern küssen, wenn es am schönsten ist. Erst nah sein, dann weniger reden, Augenkontakt, noch ein Stück näher. Meist schließt sie dann selbst die Augen.",b:["Ihr sitzt nah beieinander, sie lacht: kurz still werden, in die Augen schauen, näher kommen.","Nicht aus einem Meter Entfernung „anfliegen“ – erst nah sein."]},
+{n:"Den Schritt übernimmst du",q:E,i:"Nach vier, fünf Dates ohne Annäherung fragt sie sich, ob mit ihr etwas nicht stimmt. Viele Frauen warten, dass der Mann den Schritt macht.",b:["Nicht auf das perfekte Zeichen warten: beim zweiten oder dritten Date die Hand nehmen.","„Ich hätte dich beim letzten Mal schon küssen sollen.“"]}
+],
+d:[
+{s:"Sie lacht über deine Geschichte und lehnt sich zu dir.",g:["Kurz ihren Oberarm berühren: „Warte, das Beste kommt noch.“"],p:"Neutraler Start"},
+{s:"Ihr verlasst das Café.",g:["Arm anbieten: „Komm, hak dich ein.“","Tür aufhalten, Hand kurz an ihren Rücken."],p:"Neutraler Start"},
+{s:"Du nimmst ihre Hand, sie zieht sie weg.",g:["Nichts sagen, locker weiterreden. Kein beleidigtes Gesicht. Später vielleicht neu versuchen."],p:"Lesen"},
+{s:"Ende des Abends. Sie bleibt vor dir stehen und schaut zu dir hoch.",g:["Kurz Pause, näher kommen, und wenn sie bleibt: küssen.","„Ich würd dich jetzt gern küssen.“"],p:"Der Kuss"},
+{s:"Drittes Date, ihr habt euch noch nie berührt.",g:["Heute die Hand nehmen, beim Spaziergang: ruhig, selbstverständlich, ohne Ankündigung, und auf ihre Reaktion achten."],p:"Den Schritt übernimmst du"},
+{s:"Sie kommt zum Date. Wie begrüßt du sie?",g:["Kurz und herzlich umarmen, aufrecht stehen: „Schön, dass du da bist.“ Kein Handschlag."],p:"Von Anfang an richtig"},
+{s:"Ihr kommt ins Café. Es gibt einen Zweiertisch und eine Eckbank.",g:["„Komm, setzen wir uns da ans Eck.“ – über Eck oder nebeneinander."],p:"Von Anfang an richtig"},
+{s:"Du willst ihr eine Idee erzählen und sie nebenbei berühren.",g:["Kurz mit dem Handrücken an ihren Unterarm: „Warte – hast du eigentlich gestern das Spiel gesehen?“"],p:"Stufen der Berührung"},
+{s:"Du hältst ihre Hand, sie lächelt und erzählt weiter.",g:["Genau so weitermachen, nicht steigern. Nach einer Weile loslassen und weiterreden."],p:"Nähe geben, Raum geben"},
+{s:"Ihr sitzt nebeneinander, sie lacht und schaut dich länger an.",g:["Weniger reden, Blick halten, noch ein Stück näher. Wenn sie bleibt: küssen."],p:"Der Kuss Schritt für Schritt"}
+],
+sz:[{t:"Spaziergang nach dem Date",s:"Nach dem ersten Date gehen sie zusammen zur Bahn. Es lief gut. Er will langsam Nähe aufbauen. Beschreibt er eine Berührung, reagiert sie realistisch darauf, je nach Stimmung.",st:"Das war echt ein schöner Abend."}]},
+
+{id:"verfuehrung",n:"Verführung",z:"Wenn beide wollen: Spannung halten, ihr Raum lassen und immer auf ein klares Ja achten.",
+m:[
+{n:"Spannung statt Druck",q:E,i:"Anziehung entsteht, wenn du ruhig bleibst und sie nicht bedrängst. Langsam ist reizvoller als schnell.",b:["„Ich will gar nichts beschleunigen. Mir gefällt's gerade genau so.“","Einen Moment länger in die Augen schauen, ohne etwas zu sagen."]},
+{n:"Einladung mit Ausweg",q:E,i:"Eine Einladung, die sie leicht annehmen und genauso leicht ablehnen kann.",b:["„Ich hab zu Hause noch einen Wein, der zu gut ist für einen allein. Kommst du mit auf ein Glas?“","„Wir können noch zu mir, oder ich bring dich zur Bahn. Beides ist gut.“"]},
+{n:"Fragen und hinhören",q:E,i:"Einverständnis ist kein Stimmungskiller. Kurz und warm gefragt wirkt es sicher und erwachsen.",b:["„Gefällt dir das?“","„Sag mir, wenn's dir zu schnell geht.“","„Du darfst jederzeit Stopp sagen, das ist völlig okay.“"]},
+{n:"Kleine Schritte",q:AF,i:"Nicht von null auf hundert. Fließende, ruhige Bewegungen. Gefällt ihr etwas, nicht sofort mehr wollen, sondern genau so bleiben. Schreckt sie zurück, sofort aufhören.",b:["Langsam von Wange zu Hals küssen, dann wieder innehalten.","„Gefällt dir das?“ – und dann genau so weitermachen."]},
+{n:"Bremse ernst nehmen",q:E,i:"Ein Nein, ein Zögern oder ein „Ich weiß nicht“ heißt: Tempo raus, ohne beleidigt zu sein. Das macht dich anziehender, nicht weniger.",b:["„Dann machen wir langsam. Mir gefällt's auch so mit dir.“","„Musst du auch nicht. Dann bring ich dich zur Bahn.“"]}
+],
+d:[
+{s:"Sie sagt: „Ich weiß nicht, ob das zu schnell geht.“",g:["„Dann machen wir langsam. Mir gefällt's auch so mit dir.“"],p:"Bremse ernst nehmen"},
+{s:"„Ich geh heute nicht mit zu dir.“",g:["„Musst du auch nicht. Dann bring ich dich zur Bahn.“ – und es auch so meinen."],p:"Bremse ernst nehmen"},
+{s:"Es ist spät, der Abend war toll, ihr steht vor deiner Haustür.",g:["„Ich hab oben noch einen Wein, der zu gut ist für einen allein. Kommst du auf ein Glas mit? Oder ich bring dich zur Bahn – beides ist gut.“"],p:"Einladung mit Ausweg"},
+{s:"Ihr küsst euch auf dem Sofa, sie wird kurz still.",g:["Kurz innehalten: „Alles gut? Sag, wenn's dir zu schnell geht.“"],p:"Fragen und hinhören"}
+],
+sz:[{t:"Vor der Haustür",s:"Zweites Date, es ist spät, sie stehen vor seiner Haustür. Der Abend war schön. Die Szene endet spätestens mit ihrer Antwort auf eine Einladung."}]},
+
+{id:"danach",n:"Nach dem Date",z:"Noch am selben Abend kurz und warm schreiben, nicht warten. Dann den nächsten Termin klarmachen.",
+m:[
+{n:"Gleich schreiben",q:E,i:"Keine 48-Stunden-Regel. Wenn es schön war, sag es am selben Abend, kurz und mit einem Detail vom Abend.",b:["„Danke für den Abend. Ich hab immer noch das Bild von dir mit dem Eis im Gesicht im Kopf. Gerne wieder.“","„Gut angekommen? Ich fand's richtig schön mit dir.“"]},
+{n:"Nächstes Treffen konkret",q:E,i:"Nicht lange schreiben, sondern den nächsten Termin festmachen.",b:["„Nächstes Mal zeig ich dir die Bar, von der ich erzählt hab. Freitag?“","„Du schuldest mir noch eine Revanche beim Minigolf. Sonntag?“"]},
+{n:"Gelassen bei Funkstille",q:E,i:"Eine lockere Nachricht, keine Vorwürfe. Viele melden sich danach doch.",b:["„Kein Stress, falls gerade viel los ist. Die Revanche läuft nicht weg.“"]}
+],
+d:[
+{s:"Du kommst nach Hause. Was schreibst du ihr?",g:["„Danke für den Abend. Ich hab immer noch dein Lachen über die Kellnerin im Ohr. Gerne wieder.“"],p:"Gleich schreiben"},
+{s:"Sie schreibt: „War schön heute :)“",g:["„Fand ich auch. Nächstes Mal zeig ich dir die Bar, von der ich erzählt hab. Freitag?“"],p:"Nächstes Treffen konkret"},
+{s:"Zwei Tage keine Antwort auf deine Nachricht.",g:["„Ich nehm an, du wurdest von deinem Hund entführt. Blinzle zweimal, wenn ich helfen soll.“","„Kein Stress, falls gerade viel los ist.“"],p:"Gelassen bei Funkstille"}
+],
+sz:[{t:"Nachrichten danach",s:"Chat am Abend nach dem ersten Date. Es war schön. Er schreibt ihr zuerst."}]}
+]},
+
+{id:"app",name:"Dating-App",sub:"Vom Profil bis zum ersten Treffen.",bridge:"date",stages:[
+{id:"profil",n:"Das Profil",z:"Fotos, die dich im echten Leben zeigen, und ein Text, auf den sie leicht antworten kann.",
+m:[
+{n:"Fotos",q:E,i:"Gesicht klar zu sehen, ein Foto bei einem Hobby, eines mit Leuten, Ganzkörper. Keine Spiegel-Selfies, keine Sonnenbrille auf jedem Bild.",b:["Erstes Bild: Gesicht, Lächeln, Tageslicht.","Ein Bild beim Kochen, Wandern oder Werkeln – etwas, worauf sie anspringen kann.","Ein Bild mit Freunden, auf dem klar ist, wer du bist."]},
+{n:"Text mit Aufhänger",q:E,i:"Konkret statt Liste. Etwas, auf das sie direkt antworten kann.",b:["„Wer mich beim Brettspiel schlägt, darf das Restaurant aussuchen.“","„Mein Pfannkuchen-Rezept ist das beste der Welt. Widersprich mir.“","„Ich baue gern Dinge, die funktionieren – Küchen, Programme, und manchmal einen ganzen Abend.“"]},
+{n:"Was du suchst",q:E,i:"Ehrlich und kurz sagen, was du willst. Das sortiert von allein.",b:["„Suche etwas Echtes, nichts für zwei Wochen.“","„Ich freu mich über jemanden, der lieber trifft als monatelang schreibt.“"]}
+],
+d:[
+{s:"Schreib einen Satz für deinen Profiltext über ein Hobby.",g:["„Wer mich beim Brettspiel schlägt, darf das Restaurant aussuchen.“","„Ich koche besser, als ich aussehe. Teste mich.“"],p:"Text mit Aufhänger"},
+{s:"Schreib einen Satz, was du suchst.",g:["„Suche jemanden, mit dem man über alles reden und über das meiste lachen kann.“"],p:"Was du suchst"},
+{s:"Schreib eine Frage, auf die sie im Profil antworten kann.",g:["„Pizza mit Ananas: Verbrechen oder Genie? Davon hängt viel ab.“"],p:"Text mit Aufhänger"}
+],
+sz:[]},
+
+{id:"erste",n:"Die erste Nachricht",z:"Nie nur „Hey“. Auf ihr Profil eingehen, mit einer Vermutung oder einem kleinen Spiel.",
+m:[
+{n:"Auf ihr Profil eingehen",q:E,i:"Etwas Konkretes aus Bild oder Text aufgreifen, gern als Vermutung.",b:["Wanderfoto: „Du siehst aus wie jemand, der beim Wandern immer vorne läuft und die anderen anfeuert.“","Hund im Bild: „Ich will nur wissen: Wer von euch beiden hat das Sagen?“","Konzertfoto: „Ganz vorne oder mit Abstand an der Bar? Du siehst nach ganz vorne aus.“"]},
+{n:"Spielerische Wahl",q:E,i:"Eine leichte Entweder-oder-Frage, auf die sie in zwei Sekunden antworten kann.",b:["„Wichtigste Frage zuerst: Frühstück oder Brunch?“","„Berge oder Meer – und überleg gut, davon hängt alles ab.“"]},
+{n:"Ohne Hallo direkt zum Punkt",q:AF,i:"Kein „Hi, schöne Ausstrahlung“. Ein kurzer, konkreter Satz zu einem Foto. Sie antwortet meist länger, als du geschrieben hast – gute Dynamik.",b:["Foto auf einem Kamel: „War das eigentlich ein Rennkamel?“","Foto am Herd: „Was war das – Erfolg oder Rauchmelder?“","Wenn Kompliment, dann genau: „Du hast echt schöne Augenbrauen“ statt „schöne Augen“ – aber nur, wenn du es auch so meinst."]},
+{n:"Kein Fragebogen",q:E,i:"Nicht „Hey, wie geht's, was machst du so?“. Das beantwortet keiner gern.",b:["Statt „Wie war dein Tag?“: „Ich wette, dein Tag war besser als meiner, ich hab meinen Kaffee über die Tastatur gekippt.“"]}
+],
+d:[
+{s:"Profil: Foto beim Wandern in den Alpen.",g:["„Du siehst aus wie jemand, der oben ankommt und als Erstes das Gipfelbrot auspackt.“","„Berge oder Meer – wobei, die Frage hast du schon beantwortet.“"],p:"Auf ihr Profil eingehen"},
+{s:"Profiltext: „Pizza ist meine Liebessprache.“",g:["„Dann muss ich dich warnen: Ich hab eine sehr klare Meinung zu Ananas.“","„Welche Pizza sagt am meisten über dich aus?“"],p:"Auf ihr Profil eingehen"},
+{s:"Foto mit einem Labrador.",g:["„Ich will nur wissen: Wer von euch beiden hat das Sagen?“"],p:"Auf ihr Profil eingehen"},
+{s:"Profiltext: „Suche jemanden für spontane Städtetrips.“",g:["„Wie spontan? Ich hab nächstes Wochenende noch nichts vor und bin sehr leicht zu überreden.“"],p:"Auf ihr Profil eingehen"},
+{s:"Foto: Sie sitzt auf einem Kamel in der Wüste.",g:["„War das eigentlich ein Rennkamel?“"],p:"Ohne Hallo direkt zum Punkt"},
+{s:"Foto: Sie hält ein selbstgebackenes Brot in die Kamera.",g:["„Ehrliche Frage: Wie viele Versuche hat das gebraucht?“"],p:"Ohne Hallo direkt zum Punkt"},
+{s:"Ihr Profil ist fast leer, nur ein Foto vom Strand.",g:["„Wichtigste Frage zuerst: Sonnenbrand oder gebräunt? Du siehst nach gebräunt aus.“"],p:"Spielerische Wahl"}
+],
+sz:[{t:"Match mit Wanderin",s:"Dating-App. Ihr Profil: Fotos beim Wandern, Text „Berge > alles“. Er schreibt die erste Nachricht. Sie antwortet wie in einem echten Chat, kurz und mit gelegentlichen Emojis."}]},
+
+{id:"antwort",n:"Auf ihre Antwort reagieren",z:"Kurze Antworten nicht persönlich nehmen. Etwas Eigenes geben, eine kleine Frage zurück.",
+m:[
+{n:"Etwas geben, dann fragen",q:E,i:"Antwort mit eigenem Anteil, dann eine leichte Frage.",b:["Sie: „Und du so?“ – „Ich hab heute versucht, Sport zu machen, und mein Sofa hat gewonnen. Was hat dich heute gerettet?“"]},
+{n:"Auf kurze Antworten",q:E,i:"Nicht nachbohren, sondern leicht necken oder ein Bild aufmachen.",b:["Sie: „Haha danke 😄“ – „Ich nehm das als Einladung, weiter zu nerven.“"]},
+{n:"Tests gelassen",q:E,i:"Bei „Bist du immer so direkt?“ einfach dazu stehen.",b:["„Bist du immer so direkt?“ – „Nur, wenn's sich lohnt.“"]}
+],
+d:[
+{s:"„Haha danke 😄“",g:["„Ich nehm das als Einladung, weiter zu nerven.“","„Okay, jetzt du: Was war heute das Beste an deinem Tag?“"],p:"Auf kurze Antworten"},
+{s:"„Und du so?“",g:["„Ich hab versucht, Sport zu machen, und mein Sofa hat gewonnen. Was hat dich heute gerettet?“"],p:"Etwas geben, dann fragen"},
+{s:"„Hab nicht so viel Zeit zum Schreiben.“",g:["„Perfekt, ich auch nicht. Dann lass uns lieber auf einen Kaffee gehen. Mittwoch?“"],p:"Etwas geben, dann fragen"},
+{s:"„Bist du immer so direkt?“",g:["„Nur, wenn's sich lohnt.“","„Nein, normalerweise bin ich noch schlimmer.“"],p:"Tests gelassen"},
+{s:"„Erzähl mal was über dich.“",g:["„Das Wichtigste: Ich mach die besten Pfannkuchen der Stadt. Der Rest ist Beiwerk. Und du?“"],p:"Etwas geben, dann fragen"}
+],
+sz:[{t:"Sie antwortet knapp",s:"Dating-App. Sie hat auf seine erste Nachricht geantwortet, aber knapp. Er soll den Chat in Gang bringen.",st:"Haha danke 😄"}]},
+
+{id:"chat",n:"Den Chat am Laufen halten",z:"Kein Verhör. Aufgreifen, eigenes Erlebnis, Insider bauen, Länge ungefähr spiegeln.",
+m:[
+{n:"Mit Ziel schreiben, mit Bild und Stimme",q:E,i:"Ziel des Schreibens ist das Treffen. Ein Foto oder eine kurze Sprachnachricht sagen mehr als zehn Sätze und fallen auf.",b:["Ein paar Tage nach dem Eis im Park: ein Foto vom selben Ort schicken, ohne viel Text – „Hier war's schön.“","Kurze Sprachnachricht statt langer Text, mit einem kleinen Augenzwinkern in der Stimme."]},
+{n:"Das „Auch“ im Chat",q:E,i:"Gemeinsamkeit plus kleines eigenes Erlebnis.",b:["Sie: „Ich koche gerade.“ – „Ich auch, also theoretisch. Praktisch steh ich vor dem Kühlschrank und hoffe. Was gibt's bei dir?“"]},
+{n:"Rückgriff und Insider",q:E,i:"Später auf etwas Früheres zurückkommen. Daraus werden eure Witze.",b:["„Sagt die Frau, die ihre Pizza mit Ananas verteidigt.“"]},
+{n:"Länge spiegeln",q:E,i:"Schreibt sie zwei Zeilen, schreibst du keinen Roman. Nicht nach jeder Nachricht sofort antworten müssen.",b:["Kurze Nachricht von ihr: kurze, lockere Antwort von dir."]},
+{n:"Schreiben hat nur zwei Zwecke",q:AF,i:"Entweder das Treffen klären oder gute Stimmung halten: Flirt, kleine Herausforderungen, etwas Persönliches. Kein täglicher „Wie war dein Tag“-Alltagstrott.",b:["„Kennst du schon den Song …? Der geht mir seit heute früh nicht aus dem Kopf.“","Eine kurze Sprachnachricht, 10 bis 20 Sekunden, statt eines langen Textes.","Es ist okay, wenn auch mal zwei Tage Pause sind."]},
+{n:"Nicht auf alles antworten",q:AF,i:"Schreibt sie fünf Dinge, musst du nicht jedes abarbeiten. Greif eins auf, das dir Spaß macht, und kümmere dich um das Wichtige.",b:["„Ananas auf Pizza ist eine Sünde. Schäm dich. Jetzt aber im Ernst: Donnerstagabend ist gebongt.“"]}
+],
+d:[
+{s:"Du kommst an dem Café vorbei, wo ihr euer erstes Date hattet.",g:["Foto vom Café schicken: „Ohne dich ist es hier nur halb so lustig.“"],p:"Mit Ziel schreiben, mit Bild und Stimme"},
+{s:"„Ich hatte heute einen anstrengenden Tag.“",g:["„Dann bist du jetzt offiziell befreit. Was hilft dir am schnellsten runterzukommen?“"],p:"Das „Auch“ im Chat"},
+{s:"„Ich bin gerade im Fitnessstudio.“",g:["„Respekt. Ich hab heute schon die Treppe genommen, wir sind also quasi gleich weit.“"],p:"Das „Auch“ im Chat"},
+{s:"„Ich koche gerade.“",g:["„Ich auch, theoretisch. Praktisch steh ich vor dem Kühlschrank und hoffe. Was gibt's bei dir?“"],p:"Das „Auch“ im Chat"},
+{s:"„Ich schau gerade eine Krimiserie.“",g:["„Lass mich raten: Du weißt nach zehn Minuten, wer's war.“"],p:"Rückgriff und Insider"}
+],
+sz:[{t:"Abendchat",s:"Dating-App, der Chat läuft seit einem Tag. Sie ist freundlich, schreibt eher kurz.",st:"Bin gerade erst nach Hause gekommen, langer Tag 😅"}]},
+
+{id:"appflirt",n:"Flirten im Chat",z:"Necken, Rollenspiele, ein bisschen Spannung. Nicht zu viel schreiben, lieber Lust aufs Treffen machen.",
+m:[
+{n:"Necken",q:E,i:"Leicht übertreiben, spielerisch ablehnen.",b:["„Ich wette, das schreibst du jeder.“ – „Nur denen mit gutem Pizza-Geschmack. Also bisher keiner.“"]},
+{n:"Pärchen-Spiel im Chat",q:E,i:"So tun, als wärt ihr schon zusammen.",b:["„Gut, dann ist das geklärt: Du kochst, ich spüle, die Katze entscheidet.“"]},
+{n:"Lust aufs Treffen",q:E,i:"Die schönsten Gespräche fürs Treffen aufheben.",b:["„Das erzähl ich dir lieber persönlich, das muss man sehen.“"]}
+],
+d:[
+{s:"„Du bist ja ganz schön frech 😏“",g:["„Du hast angefangen.“","„Und du schreibst trotzdem zurück.“"],p:"Necken"},
+{s:"„Ich wette, das schreibst du jeder.“",g:["„Nur denen mit gutem Pizza-Geschmack. Also bisher keiner.“"],p:"Necken"},
+{s:"„Ich bin nicht so leicht zu beeindrucken.“",g:["„Gut, ich auch nicht. Mal sehen, wer zuerst nachgibt.“"],p:"Necken"},
+{s:"„Was wäre dein perfektes erstes Date?“",g:["„Das erzähl ich dir nicht, das zeig ich dir. Donnerstag?“"],p:"Lust aufs Treffen"}
+],
+sz:[{t:"Sie flirtet zurück",s:"Dating-App, der Chat läuft gut und wird gerade flirtiger.",st:"Du bist ja ganz schön frech 😏"}]},
+
+{id:"treffen",n:"Zum Treffen überleiten",z:"Nach ein paar guten Nachrichten konkret werden: Tag, Ort, Bezug zum Chat.",
+m:[
+{n:"Es ihr leicht machen",q:E,i:"Lust zeigen, ein, zwei Termine vorschlagen, nach ihrem Kalender fragen. Nicht einen festen Termin weit weg diktieren, aber auch nicht betteln. Anlass kann alles sein: Was trinkt sie gern, kocht sie gern, kennt sie die Bar um die Ecke?",b:["„Lass uns am Wochenende was trinken gehen. Mir passt Freitag oder Sonntag gegen 18 Uhr – was sagt dein Kalender?“","„Was trinkst du am liebsten?“ – „Aperol.“ – „Dann lad ich dich auf einen ein.“","„Warst du schon mal in der kleinen Bar am Markt? Dann zeig ich sie dir.“"]},
+{n:"Bezug und Termin",q:E,i:"Etwas aus dem Chat wird zum Anlass. Dann Tag und Ort.",b:["„Wir müssen das mit der Pizza persönlich klären. Donnerstag, 19 Uhr, beim Italiener am Markt?“"]},
+{n:"Mit der Sache anfangen",q:AF,i:"Nicht „Wollen wir mal auf ein Date?“, sondern mit der Idee beginnen. Dann Tag, Uhrzeit, Ort und Aktivität – sonst ist es kein Date. Meist nach 10 bis 40 Nachrichten, oft um die 20.",b:["„Magst du Schokoladeneis?“ – „Ja!“ – „Perfekt. Freitag, 17 Uhr, Eisdiele am Markt. Ich lad dich ein.“","„Wie sieht's bei dir Sonntagnachmittag aus? Falafel essen und danach ein Stück spazieren?“"]},
+{n:"Vorsicht ernst nehmen",q:E,i:"Ist sie vorsichtig: öffentlicher Ort, kurze Dauer, kein Druck.",b:["„Verstehe ich. Eine Stunde Kaffee, mitten in der Stadt, du kannst jederzeit gehen.“"]}
+],
+d:[
+{s:"Sie schreibt seit Tagen zuverlässig und gern. Noch kein Treffen.",g:["„Lass uns am Wochenende was trinken gehen. Mir passt Freitag oder Sonntag gegen 18 Uhr – was sagt dein Kalender?“"],p:"Es ihr leicht machen"},
+{s:"„Haha, du müsstest mal meine Lasagne probieren.“",g:["„Klingt nach Erpressung. Ich nehm sie an. Aber erst ein Kaffee, um zu prüfen, ob du vertrauenswürdig bist. Mittwoch?“"],p:"Bezug und Termin"},
+{s:"„Ich bin eher vorsichtig mit Treffen.“",g:["„Verstehe ich. Eine Stunde Kaffee, mitten in der Stadt, du kannst jederzeit gehen.“"],p:"Vorsicht ernst nehmen"},
+{s:"„Lass uns erst noch ein bisschen schreiben.“",g:["„Gern. Aber ich bin persönlich viel besser als im Chat. Sag Bescheid, wenn du's testen willst.“"],p:"Vorsicht ernst nehmen"},
+{s:"Ihr schreibt seit zwanzig Nachrichten gut. Sie hat erwähnt, dass sie Eis liebt.",g:["„Wichtige Frage: Schokolade oder Pistazie?“ – sie antwortet – „Gute Wahl. Freitag, 17 Uhr, Eisdiele am Markt. Ich lad dich ein.“"],p:"Mit der Sache anfangen"},
+{s:"Sie schreibt: „Ja, lass uns mal was machen!“",g:["„Sehr gern. Samstag, 15 Uhr, Kaffee im Café am Hafen?“ – Tag, Uhrzeit, Ort, Aktivität."],p:"Mit der Sache anfangen"},
+{s:"„Wann hättest du denn Zeit?“",g:["„Donnerstag nach der Arbeit. Ich kenn ein Café mit dem besten Käsekuchen der Stadt.“"],p:"Bezug und Termin"}
+],
+sz:[{t:"Chat seit zwei Tagen",s:"Dating-App. Sie chatten seit zwei Tagen gut. Er soll ein Treffen vorschlagen.",st:"Haha, du müsstest mal meine Lasagne probieren 😄"}]},
+
+{id:"schweigen",n:"Wenn sie schweigt",z:"Eine lockere Nachricht, kein Vorwurf. Etwa zwei von drei lassen sich so retten.",
+m:[
+{n:"Niemals fordern",q:E,i:"Sie schuldet dir nichts. Nachrichten wie „Kannst du auch mal antworten?“ wirken verbittert und landen eher im Gruppenchat ihrer Freundinnen. Lieber dein Leben leben und andere Optionen haben.",b:["Nicht: „Fräulein, wann bekomme ich mal eine Antwort?“","Stattdessen nach ein paar Tagen höchstens eine lockere Nachricht – oder gar keine."]},
+{n:"Nicht hinterherrennen",q:AF,i:"Hat sie gerade keine Zeit, nicht drängeln und keinen schlauen Spruch suchen. Du hast dein Leben, sie ihres – das ist die Grundlage.",b:["„Ich hab gerade Prüfungen.“ – „Viel Erfolg! Dann danach. Ich meld mich nächste Woche.“"]},
+{n:"Gelassen nachfassen",q:E,i:"Mit Humor, ohne Druck, ohne „Hab ich was falsch gemacht?“.",b:["„Ich nehm an, du wurdest von deinem Hund entführt. Blinzle zweimal, wenn ich die Polizei rufen soll.“","„Kein Stress, falls gerade viel los ist. Der Kaffee-Gutschein läuft erst in hundert Jahren ab.“"]}
+],
+d:[
+{s:"Dich juckt es, ihr zu schreiben: „Warum antwortest du nicht?“",g:["Nicht senden. Handy weg, etwas Schönes machen. Höchstens nach ein paar Tagen locker: „Kein Stress, der Kaffee läuft nicht weg.“"],p:"Niemals fordern"},
+{s:"Sie antwortet seit drei Tagen nicht. Deine letzte Nachricht war ein Vorschlag für ein Treffen.",g:["„Kein Stress, falls gerade viel los ist. Der Kaffee läuft nicht weg.“","„Ich nehm an, du wurdest entführt. Blinzle zweimal, wenn ich helfen soll.“"],p:"Gelassen nachfassen"},
+{s:"Sie hat mitten im lustigen Gespräch aufgehört zu schreiben.",g:["„Okay, ich geb zu, mein letzter Witz war schlecht. Ich hab einen besseren in Reserve.“"],p:"Gelassen nachfassen"}
+],
+sz:[]},
+
+{id:"bisdate",n:"Bis zum Date",z:"Wenig, aber warm schreiben. Nicht alles vorher erzählen, Vorfreude lassen.",
+m:[
+{n:"Vorfreude statt Dauerchat",q:E,i:"Ein, zwei Nachrichten zwischendurch reichen.",b:["„Freu mich auf Donnerstag. Bring Hunger mit.“"]}
+],
+d:[
+{s:"„Freu mich auf Donnerstag 😊“",g:["„Ich mich auch. Bring Hunger mit.“"],p:"Vorfreude statt Dauerchat"},
+{s:"„Was ziehst du an?“",g:["„Etwas, das zu einem Mann passt, der gleich den besten Käsekuchen der Stadt empfiehlt.“"],p:"Vorfreude statt Dauerchat"},
+{s:"„Ich bin ein bisschen nervös.“",g:["„Ich auch. Gut, dann sind wir schon zwei, die sich das gegenseitig nicht anmerken lassen.“"],p:"Vorfreude statt Dauerchat"}
+],
+sz:[]}
+]}
+];
+
+const ALL={};TREES.forEach(t=>t.stages.forEach((s,i)=>{s.tree=t;s.idx=i;ALL[s.id]=s;s.d.forEach((c,j)=>c.id=s.id+"-"+j)}));
+const UEBEN={id:"ueben",n:"Gespräch üben",z:"Sie redet, du wählst die passende Methode und den Satz dazu. Die KI zeigt dir bei jedem Schritt, was jetzt passt, und liefert immer neue Beispiele.",m:[],d:[],sz:[],tree:null,idx:0};
+UEBEN.tree={name:"Gesprächstraining",stages:[UEBEN]};
+TREES.forEach(t=>t.stages.forEach(s=>s.sz.forEach(z=>UEBEN.sz.push({t:s.n+": "+z.t,s:z.s,st:z.st,app:t.id==="app"}))));
+ALL.ueben=UEBEN;
+
+
+const extra=id=>LS.get("x."+id,[]);
+const cards=s=>s.d.concat(extra(s.id));
+const stats=LS.get("stats",{});
+const sitzt=c=>{const x=stats[c.id];return x&&x.ok>=2&&x.ok>x.ag};
+const prog=s=>{const c=cards(s);return c.length?c.filter(sitzt).length/c.length:0};
+
+let S=null,D=null,V=null;
+S=async(prompt)=>{let r;try{r=await fetch("/api/ki",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({prompt})})}catch(e){throw{code:"offline"}}
+if(r.status===401){location.href="/login";throw{code:"abgemeldet"}}if(r.status===402)throw{code:"limit"};if(r.status===429)throw{code:"rate_limited"};if(!r.ok)throw{code:"fehler"};return r.json()};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+if(SR){D={p:[],f:[],s:[],r:null,onPartial(fn){this.p.push(fn)},onFinal(fn){this.f.push(fn)},onState(fn){this.s.push(fn)},
+start(){return new Promise((res,rej)=>{const r=new SR();this.r=r;r.lang="de-DE";r.interimResults=true;r.continuous=true;
+r.onresult=e=>{let t="";for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)this.f.forEach(fn=>fn({text:x[0].transcript.trim()}));else t+=x[0].transcript}this.p.forEach(fn=>fn({text:t}))};
+r.onstart=()=>{this.s.forEach(fn=>fn({state:"listening"}));res()};r.onend=()=>{this.r=null;this.s.forEach(fn=>fn({state:"idle",reason:"stopped"}))};r.onerror=e=>rej({code:e.error});r.start()})},
+stop(){if(this.r)this.r.stop();return Promise.resolve()}};wireDict()}
+if(window.speechSynthesis){const pick=()=>{const v=speechSynthesis.getVoices().filter(x=>x.lang&&x.lang.toLowerCase().startsWith("de"));return v.find(x=>/female|frau|anna|petra|helena|katja|vicki|marlene|hedda/i.test(x.name))||v[0]};
+V={speak(text){return new Promise(res=>{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="de-DE";const p=pick();if(p)u.voice=p;u.onend=()=>res();u.onerror=()=>res();speechSynthesis.speak(u)})},stop(){speechSynthesis.cancel()}}}
+let deferredInstall=null;
+addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferredInstall=e;const b=document.getElementById("inst");b.hidden=false;b.onclick=async()=>{deferredInstall.prompt();await deferredInstall.userChoice.catch(()=>{});b.hidden=true}});
+
+function home(){
+document.getElementById("trees").innerHTML=TREES.map(t=>`<div class="tree"><h2>${esc(t.name)}</h2><p>${esc(t.sub)}</p><ol class="path">${t.stages.map((s,i)=>{const p=prog(s);return `<li><a href="#${s.id}"><span class="dot ${p>=.8?"done":""}">${i+1}</span><span><b>${esc(s.n)}</b><span>${esc(s.z.split(".")[0])}.</span><span class="bar"><i style="width:${Math.round(p*100)}%"></i></span></span></a></li>`}).join("")}</ol>${t.bridge?`<p class="bridge">Weiter im echten Leben: <a href="#${t.bridge}">Das erste Date</a></p>`:""}</div>`).join("");
+}
+
+let cur=null,tab=LS.get("tab","muster");
+function route(){
+const id=location.hash.slice(1);
+const s=ALL[id];
+document.getElementById("home").hidden=!!s;document.getElementById("stage").hidden=!s;
+{const t=document.getElementById("appTitle"),nv=document.getElementById("stepNav"),pv=document.getElementById("prevSt"),nx=document.getElementById("nextSt");
+document.getElementById("appBack").hidden=!s;t.hidden=!!s;nv.hidden=!s;
+if(s){const pr=s.tree.stages[s.idx-1],ne=s.tree.stages[s.idx+1]||(s.tree.bridge?ALL[s.tree.bridge]:null);
+pv.className=pr?"":"off";pv.href=pr?"#"+pr.id:"#";pv.textContent=pr?"‹ "+pr.n:"";
+nx.className=ne?"":"off";nx.href=ne?"#"+ne.id:"#";nx.textContent=ne?ne.n+" ›":"";}}
+if(!s){cur=null;home();return}
+cur=s;
+document.getElementById("stTree").textContent=s.tree.name+" · Stufe "+(s.idx+1)+" von "+s.tree.stages.length;
+document.getElementById("stName").textContent=s.n;
+document.getElementById("stGoal").textContent=s.z;
+const prev=s.tree.stages[s.idx-1],next=s.tree.stages[s.idx+1]||(s.tree.bridge?ALL[s.tree.bridge]:null);
+document.getElementById("nav2").innerHTML=(prev?`<a href="#${prev.id}">← ${esc(prev.n)}</a>`:"<span></span>")+(next?`<a href="#${next.id}">${esc(next.n)} →</a>`:"");
+if(!s.sz.length&&tab==="spiel")tab="drill";
+document.querySelector('[data-t=spiel]').hidden=!s.sz.length;
+{const u=s.id==="ueben";document.querySelector('[data-t=muster]').hidden=u;document.querySelector('[data-t=drill]').hidden=u;if(u){tab="spiel";document.getElementById("stTree").textContent="Alle Lagen"}document.getElementById("tabs").hidden=u;document.getElementById("stepNav").hidden=u||!s;}
+show(tab);scrollTo(0,0);
+}
+function show(t){
+tab=t;LS.set("tab",t);
+document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected",b.dataset.t===t));
+stopDict();
+if(t==="muster")renderMuster();else if(t==="drill")renderDrill();else renderSpiel();
+}
+document.getElementById("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.t)});
+addEventListener("hashchange",route);
+
+function refresh(){
+document.getElementById("aiState").textContent=S?"Mit KI-Partnerin":"Muster, Drill und Rollenspiel";
+if(cur&&tab==="spiel")renderSpiel();
+if(cur&&tab==="muster")document.querySelectorAll(".more").forEach(b=>b.hidden=!S);
+if(cur&&tab==="drill"){const m=document.getElementById("dmic");if(m)m.hidden=!D;const g=document.getElementById("gen");if(g)g.hidden=!S}
+}
+
+function parse(t){const a=t.indexOf("{"),b=t.lastIndexOf("}");if(a<0||b<a)throw new Error("Antwort unvollständig");return JSON.parse(t.slice(a,b+1))}
+async function ask(prompt,tier){const r=await S(prompt,{modelTier:tier||"default",cache:false});return parse(r.text)}
+function errText(e){return e&&e.code==="limit"?"Das Limit für die KI ist erreicht. Muster und Drill gehen trotzdem.":e&&e.code==="offline"?"Kein Netz. Muster und Drill gehen trotzdem.":e&&e.code==="rate_limited"?"Gerade zu viele Anfragen. Bitte kurz warten.":e&&e.code==="not_granted"?"Die KI ist für diese Seite nicht freigegeben.":"Das hat nicht geklappt. Bitte nochmal versuchen."}
+
+const RULES=`Grundsätze aus seinem Leitfaden (mehrere Flirtcoaches): Ansprechen als Aussage, nicht als Frage; Struktur Situation, Absicht, Name; nicht rechtfertigen oder entschuldigen, Tests gelassen und auf gleicher Höhe beantworten (überspitzen, umdrehen, ignorieren); kein Verhör, sondern das „Auch“ (eigenes kleines Erlebnis), Vermutung statt Frage, Gefühl statt Fakt, Rückgriff auf Früheres, Insider; necken, Pärchen-Spiel, gespielt ablehnen; echte Komplimente mit Grund; nicht bedürftig, nicht ständig der Jäger; konkret zum Treffen führen (Tag, Uhrzeit, Ort, Aktivität); im Chat kurz, ohne Hallo direkt zum Punkt, keine Textblöcke; Schlagfertigkeit nach Matthias Pöhm (übertriebene Zustimmung, absurde Begründung, absichtliches Falschverstehen, Rückfrage, als ein Block gesprochen), im Flirt immer freundlich statt herablassend; Körperkontakt stufenweise wie ein Echolot, Signale lesen; ein Nein oder Zögern sofort respektieren.`;
+
+function renderMuster(){
+const s=cur;
+document.getElementById("panel").innerHTML=`<div class="mgrid">${s.m.map((m,i)=>`<div class="card"><span class="src">${esc(m.q)}</span><h3>${esc(m.n)}</h3><p class="idea">${esc(m.i)}</p><ul id="ml${i}">${m.b.concat(LS.get("mx."+s.id+"."+i,[])).map((b,j)=>`<li${j>=m.b.length?' class="new"':""}>${esc(b)}</li>`).join("")}</ul><button class="ghost more" data-i="${i}" ${S?"":"hidden"}>Weitere Beispiele</button></div>`).join("")}</div><p class="note">Die Beispielsätze sind nach den Mustern der jeweiligen Coaches formuliert. Weinrot markierte Sätze hat die KI auf deinen Wunsch ergänzt.</p>`;
+}
+document.getElementById("panel").addEventListener("click",async e=>{
+const b=e.target.closest(".more");if(!b||!S)return;
+const s=cur,i=+b.dataset.i,m=s.m[i];b.disabled=true;b.textContent="Schreibt…";
+try{
+const have=m.b.concat(LS.get("mx."+s.id+"."+i,[]));
+const r=await ask(`Du bist ein erfahrener deutscher Flirtcoach. Schreibe 8 neue, natürlich klingende Beispielsätze auf Deutsch für dieses Muster, so wie ein Mann sie im Alltag wirklich sagen würde. Keine plumpen Anmachsprüche, nichts Herabsetzendes, nichts Sexuelles im Detail.\nBereich: ${s.tree.name}, Stufe „${s.n}“: ${s.z}\nMuster „${m.n}“: ${m.i}\nVorhandene Beispiele (nicht wiederholen):\n${have.map(x=>"- "+x).join("\n")}\nWenn sinnvoll, schreib die Situation oder ihren Satz kurz davor, z. B. „Sie: … – Er: …“.\nAntworte nur mit JSON: {"beispiele":["…"]}`,"default");
+const add=(r.beispiele||[]).filter(x=>typeof x==="string").slice(0,8);
+LS.set("mx."+s.id+"."+i,LS.get("mx."+s.id+"."+i,[]).concat(add));
+const ul=document.getElementById("ml"+i);add.forEach(x=>{const li=document.createElement("li");li.className="new";li.textContent=x;ul.appendChild(li)});
+b.textContent="Weitere Beispiele";
+}catch(err){b.textContent=errText(err)}
+b.disabled=false;
+});
+
+const BAD={
+moment:[["Erst noch austrinken und abwarten, ob sie nochmal schaut.","Je länger du wartest, desto größer die Angst und desto kleiner ihr Interesse."],["Leise von hinten: „Äh, sorry, darf ich kurz was fragen?“","Klingt unsicher und bittend. Von vorn, ruhig, als Aussage."],["Noch eine Runde drehen und überlegen, was du sagst.","Grübeln macht es nicht leichter. Ein bereitgelegter Satz reicht."],["Nichts tun – sie kommt bestimmt nochmal vorbei.","Die Gelegenheit kommt selten zweimal."],["Ihr mitten ins Telefonat reden.","Warte, bis sie auflegt."]],
+einstieg:[["„Hey, du bist hübsch. Kann ich deine Nummer haben?“","Viel zu schnell – sie kennt dich gar nicht. Erst Hallo, Name, kurzes Gespräch."],["„Bist du vom Himmel gefallen? Hat's wehgetan?“","Abgedroschener Spruch, wirkt plump."],["„Äh, sorry, ich will echt nicht stören, aber …“","Entschuldigen macht dich klein. Sag einfach, was ist."],["„Hi.“ – und dann schweigen.","Ohne Grund und Namen weiß sie nicht, was sie antworten soll."],["„Du hast einen geilen Körper.“","Körperkomplimente von Fremden wirken übergriffig. Lieber Stil oder Ausstrahlung."]],
+reaktion:[["„Oh, sorry, ich wollte nicht nerven, ich geh schon.“","Rechtfertigen und kleinmachen – du gibst sofort auf."],["„Warum bist du denn so unfreundlich?“","Ein Vorwurf macht es kühler. Gelassen und mit Humor bleiben."],["„Ich bin eigentlich ein ganz netter Typ, wirklich!“","Verteidigen wirkt bedürftig."],["„Na dann eben nicht, du Eingebildete.“","Beleidigt sein ist das Gegenteil von souverän – und respektlos."],["Rot werden, stammeln, wegschauen.","Blick halten, lächeln, kurze Pause – dann antworten."]],
+gespraech:[["„Und was arbeitest du? Wie alt bist du? Wo wohnst du?“","Verhör. Eine Frage, dann etwas von dir, dann tiefer."],["„Ah, okay.“ – und nichts weiter.","Damit ist das Thema tot. Greif auf, was sie sagt."],["Zehn Minuten von deinem Job erzählen.","Monolog. Halbe-halbe reden."],["„Wie war eigentlich deine letzte Beziehung?“","Ex-Themen sind am Anfang tabu."],["„Cool.“ – und aufs Handy schauen.","Wirkt desinteressiert. Nachfragen oder eigenes Erlebnis erzählen."]],
+flirt:[["„Oh, tut mir leid, war nicht so gemeint.“","Sie neckt dich – mitspielen statt entschuldigen."],["„Du siehst echt komisch aus, wenn du lachst.“","Necken ist liebevoll, nicht verletzend."],["„Du bist die schönste Frau, die ich je gesehen habe.“","Zu dick aufgetragen, du stellst sie aufs Podest."],["Ernsthaft erklären, warum du gar nicht frech bist.","Verteidigen statt spielen."],["„Haha.“","Zu wenig. Den Ball aufnehmen und zurückspielen."]],
+nummer:[["„Wir können ja vielleicht mal irgendwann was machen …“","Zu vage. Tag und Idee nennen."],["„Bitte, gib mir deine Nummer, ich ruf auch nicht zu oft an.“","Klingt bettelnd. Ruhig vorschlagen."],["Nichts sagen und hoffen, dass sie fragt.","Den Schritt machst du."],["„Folgst du mir auf Instagram?“ – und dann nichts mehr.","Unverbindlich. Lieber Nummer und konkretes Treffen."],["Noch eine Stunde weiterreden, bis es stockt.","Gehen, wenn es am schönsten ist."]],
+date:[["„Willst du eigentlich Kinder?“","Beziehungsbedingungen haben auf dem ersten Date nichts zu suchen."],["„Meine Ex war echt das Letzte.“","Nie schlecht über die Ex reden."],["Zur Begrüßung förmlich die Hand schütteln.","Wirkt wie ein Vorstellungsgespräch. Kurze Umarmung."],["„Erzähl mal deinen Lebenslauf.“","Bewerbungsgespräch statt Date."],["Den ganzen Abend über Serien reden.","Ihr redet über andere statt über euch."]],
+naehe:[["Nach einer halben Stunde ohne Berührung plötzlich die Hand auf ihren Oberschenkel legen.","Nie aus dem Nichts. Stufe für Stufe."],["Sie zieht die Hand weg – du nimmst sie gleich wieder.","Zurückziehen heißt Stopp. Sofort lassen."],["Den ganzen Abend keine Berührung, erst beim Abschied der Kussversuch.","Zu viel Druck am Ende. Vorher schon Nähe aufbauen."],["Bei der Umarmung weit vorbeugen, damit sich bloß nichts berührt.","Wirkt unsicher. Aufrecht und kurz umarmen."],["„Darf ich vielleicht eventuell deine Hand nehmen, wenn das okay ist?“","Ein klares, ruhiges „Darf ich?“ reicht."]],
+verfuehrung:[["„Komm schon, stell dich nicht so an.“","Zögern heißt nein. Niemals drängen."],["Beleidigt sein, weil sie nicht mitkommt.","Zeig, dass es okay ist – das macht dich anziehender."],["Einfach weitermachen, obwohl sie still wird.","Kurz innehalten und fragen."],["„Wir müssen heute aber noch zu mir.“","Einladung mit Ausweg statt Pflicht."]],
+danach:[["Drei Tage warten, damit du nicht bedürftig wirkst.","Keine 48-Stunden-Regel. Gleich kurz und warm schreiben."],["Einen langen Roman über den Abend schreiben.","Kurz, mit einem Detail vom Abend."],["„Warum antwortest du nicht??“","Vorwurf. Gelassen bleiben."],["„War ok.“","Zu kühl. Zeig, dass es dir gefallen hat."]],
+profil:[["„Ich bin spontan, lustig und reise gern.“","Eine Liste ohne Aufhänger – schreibt jeder."],["„Keine Dramen, keine Spielchen, keine Fake-Profile.“","Negativ und abschreckend."],["Nur Fotos mit Sonnenbrille und Spiegel-Selfies.","Sie will dein Gesicht und dein Leben sehen."],["Gar kein Text.","Sie hat nichts, worauf sie antworten kann."]],
+erste:[["„Hey, wie geht's?“","Langweilig – darauf antwortet kaum eine."],["„Hi Hübsche 😍😍😍“","Plump und austauschbar."],["Ein langer Absatz über dich selbst.","Zu viel. Ein kurzer Satz zu ihrem Profil."],["„Was machst du so?“","Fragebogen statt Aufhänger."]],
+antwort:[["„Ok cool. Und sonst so?“","Nimmt nichts auf, gibt nichts."],["„Warum antwortest du so kurz? Hast du kein Interesse?“","Vorwurf. Nimm es leicht."],["Fünf Fragen auf einmal schicken.","Verhör im Chat."],["„Sorry, wenn ich nerve.“","Entschuldigen ohne Grund."]],
+chat:[["„Wie war dein Tag?“ – jeden Tag aufs Neue.","Alltagstrott ohne Spannung."],["Auf jede ihrer fünf Fragen einzeln antworten.","Wirkt wie ein Formular. Das Wichtigste aufgreifen."],["Ein Textblock – sie schreibt eine Zeile zurück.","Länge spiegeln."],["„Was machst du gerade? Und dann? Und morgen?“","Ausfragen statt plaudern."]],
+appflirt:[["„Sorry, war nicht so gemeint.“","Sie flirtet – mitspielen."],["Sofort anzügliche Sprüche.","Zu früh und plump."],["„Ich schreib das nur dir, ehrlich!“","Verteidigen statt necken."],["Ein langer Absatz über dein Traum-Date.","Lieber Lust aufs Treffen machen."]],
+treffen:[["„Wir können uns ja irgendwann mal treffen, wenn du magst.“","Zu vage. Tag, Ort, Idee."],["„Morgen 9 Uhr bei mir am anderen Ende der Stadt.“","Mach es ihr leicht – nah, mit Auswahl."],["Noch zwei Wochen weiterschreiben.","Nach 10 bis 40 Nachrichten treffen."],["„Ich hab die ganze Woche Zeit, wann immer du willst!“","Klingt bettelnd. Ein, zwei Termine reichen."]],
+schweigen:[["„Hallo?? Lebst du noch?“","Fordernd und genervt."],["„Hab ich was falsch gemacht?“","Bedürftig."],["Jeden Tag eine neue Nachricht.","Hinterherlaufen."],["„Schade, dass du so unhöflich bist.“","Ein Vorwurf beendet es endgültig."]],
+bisdate:[["Jeden Abend stundenlang schreiben.","Lieber Vorfreude lassen."],["„Hoffentlich sagst du nicht ab.“","Klingt unsicher."],["Alles schon im Chat erzählen.","Für das Treffen aufheben."]]
+};
+let dq=[],dc=null,tmr=null,dset=LS.get("dset",{sec:8,speak:false});let dmode=LS.get("dmode","wahl");
+function queue(){const c=cards(cur);dq=c.map(x=>{const st=stats[x.id]||{ok:0,ag:0};return{x,w:st.ok-st.ag*2+Math.random()*.9}}).sort((a,b)=>a.w-b.w).map(o=>o.x)}
+function renderDrill(){
+queue();
+document.getElementById("panel").innerHTML=`<div class="drill">
+<div class="chips" id="dmode"><button aria-pressed="${dmode==="wahl"}" data-m="wahl">Auswahl</button><button aria-pressed="${dmode==="frei"}" data-m="frei">Freie Antwort</button></div>
+<div class="dset"><label>Zeit <select id="dsec">${[5,8,12,0].map(v=>`<option value="${v}" ${dset.sec==v?"selected":""}>${v?v+" Sekunden":"ohne Zeit"}</option>`).join("")}</select></label>
+${V?`<label class="toggle"><input type="checkbox" id="dspeak" ${dset.speak?"checked":""}> Sie spricht</label>`:""}</div>
+<div class="prompt"><div class="k" id="dk"></div><div class="she" id="dshe"></div></div>
+<div class="timer"><i id="tbar"></i></div>
+<div class="opts" id="dopts"></div>
+<div class="row" id="drow"><textarea id="dans" placeholder="Deine Antwort – tippen oder sprechen"></textarea><button class="mic" id="dmic" aria-label="Sprechen" ${D?"":"hidden"}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button class="prim" id="dshow">Zeigen</button></div>
+<div id="drev"></div>
+<p class="stat" id="dstat"></p>
+<div class="btns"><button class="ghost" id="gen" ${S?"":"hidden"}>6 neue Karten für diese Stufe</button></div>
+</div>`;
+document.getElementById("dmode").onclick=e=>{const b=e.target.closest("button");if(!b)return;dmode=b.dataset.m;LS.set("dmode",dmode);renderDrill()};
+document.getElementById("dsec").onchange=e=>{dset.sec=+e.target.value;LS.set("dset",dset)};
+const sp=document.getElementById("dspeak");if(sp)sp.onchange=e=>{dset.speak=e.target.checked;LS.set("dset",dset)};
+document.getElementById("dshow").onclick=reveal;
+document.getElementById("dmic").onclick=()=>toggleDict(document.getElementById("dans"),false);
+document.getElementById("gen").onclick=genCards;
+nextCard();
+}
+function dstat(){const c=cards(cur);document.getElementById("dstat").textContent=`${c.filter(sitzt).length} von ${c.length} Karten sitzen. Eine Karte sitzt, wenn du sie mindestens zweimal gekonnt hast und öfter gekonnt als nicht.`}
+function nextCard(){
+clearInterval(tmr);if(!dq.length)queue();dc=dq.shift();
+const isLine=/^„/.test(dc.s);
+document.getElementById("dk").textContent=isLine?"Sie sagt:":"Situation:";
+document.getElementById("dshe").textContent=dc.s;
+document.getElementById("dans").value="";document.getElementById("drev").innerHTML="";
+const bar=document.getElementById("tbar");bar.style.transition="none";bar.style.transform="scaleX(1)";
+document.getElementById("dshow").hidden=dmode==="wahl";document.getElementById("drow").hidden=dmode==="wahl";dstat();
+if(dmode==="wahl")buildOpts();else document.getElementById("dopts").innerHTML="";
+const go=()=>{if(!dset.sec)return;requestAnimationFrame(()=>{bar.style.transition=`transform ${dset.sec}s linear`;bar.style.transform="scaleX(0)"});const t0=Date.now();tmr=setInterval(()=>{if(Date.now()-t0>=dset.sec*1000){clearInterval(tmr);dmode==="wahl"?choose(-1):reveal()}},200)};
+if(dset.speak&&V&&isLine){V.speak(dc.s.replace(/[„“]/g,""),{voice:"airy"}).then(go,go)}else go();
+if(dmode==="frei")document.getElementById("dans").focus({preventScroll:true});
+}
+let opts=[];
+function buildOpts(){
+const pool=(BAD[cur.id]||[]).slice().sort(()=>Math.random()-.5).slice(0,2);
+opts=[{t:dc.g[Math.floor(Math.random()*dc.g.length)],ok:true}].concat(pool.map(([t,w])=>({t,w,ok:false}))).sort(()=>Math.random()-.5);
+const box=document.getElementById("dopts");box.innerHTML="";
+opts.forEach((o,i)=>{const b=document.createElement("button");b.textContent=o.t;b.onclick=()=>choose(i);box.append(b)});
+}
+function choose(i){
+clearInterval(tmr);
+const btns=[...document.querySelectorAll("#dopts button")];if(!btns.length||btns[0].disabled)return;
+btns.forEach((b,j)=>{b.disabled=true;if(opts[j].ok)b.classList.add("richtig");else if(j===i)b.classList.add("falsch");if(!opts[j].ok){const w=document.createElement("small");w.textContent=opts[j].w;b.append(w)}});
+const right=i>=0&&opts[i].ok;
+const st=stats[dc.id]||{ok:0,ag:0};right?st.ok++:st.ag++;stats[dc.id]=st;LS.set("stats",stats);if(!right)dq.splice(Math.min(3,dq.length),0,dc);
+const r=document.getElementById("drev");
+r.innerHTML=`<div class="reveal"><b>${i<0?"Zeit um.":right?"Richtig.":"Nicht ganz."}</b> <span class="note">· Muster: ${esc(dc.p||"")}</span>${dc.g.length>1?`<div class="note" style="margin-top:6px">Weitere gute Antworten:</div><ul>${dc.g.map(g=>`<li>${esc(g)}</li>`).join("")}</ul>`:""}</div><div class="btns"><button class="prim" id="dnext">Weiter</button></div>`;
+document.getElementById("dnext").onclick=nextCard;dstat();
+}
+function reveal(){
+clearInterval(tmr);stopDict();
+const ans=document.getElementById("dans").value.trim();
+document.getElementById("dshow").hidden=true;
+const r=document.getElementById("drev");
+r.innerHTML=`<div class="reveal"><b>So könnte es klingen</b> <span class="note">· Muster: ${esc(dc.p||"")}</span><ul>${dc.g.map(g=>`<li>${esc(g)}</li>`).join("")}</ul></div>
+${ans&&S?`<div id="jbox"><button class="ghost" id="judge">KI bewertet meine Antwort</button></div>`:""}
+<div class="btns"><button class="ok" id="dok">Saß</button><button class="hot" id="dag">Nochmal üben</button></div>`;
+const j=document.getElementById("judge");if(j)j.onclick=()=>judge(ans);
+document.getElementById("dok").onclick=()=>mark(1);document.getElementById("dag").onclick=()=>mark(0);
+}
+function mark(ok){const st=stats[dc.id]||{ok:0,ag:0};ok?st.ok++:st.ag++;stats[dc.id]=st;LS.set("stats",stats);if(!ok)dq.splice(Math.min(3,dq.length),0,dc);nextCard()}
+async function judge(ans){
+const box=document.getElementById("jbox");box.textContent="Bewertet…";
+try{
+const r=await ask(`Du bist ein ehrlicher, freundlicher Flirtcoach. Bewerte die Antwort eines Mannes in einem Übungsdrill. Sprich ihn mit du an, Alltagssprache, kurz.\n${RULES}\nStufe: ${cur.n} (${cur.tree.name}).\n${/^„/.test(dc.s)?"Sie sagt":"Situation"}: ${dc.s}\nSeine Antwort: ${ans}\nMögliche gute Antworten zum Vergleich: ${dc.g.join(" | ")}\nAntworte nur mit JSON: {"urteil":"stark"|"okay"|"schwach","warum":"ein bis zwei Sätze","besser":["seine Antwort verbessert, in seinem Stil","eine andere starke Variante"]}`,"quick");
+box.className="judge";box.innerHTML="";
+const h=document.createElement("div");const b=document.createElement("b");b.textContent=({stark:"Stark",okay:"Okay",schwach:"Noch schwach"})[r.urteil]||"Bewertung";h.append(b," – ",String(r.warum||""));box.append(h);
+const ul=document.createElement("ul");(r.besser||[]).forEach(x=>{const li=document.createElement("li");li.textContent=x;ul.append(li)});box.append(ul);
+}catch(e){box.textContent=errText(e)}
+}
+async function genCards(){
+const b=document.getElementById("gen");b.disabled=true;b.textContent="Schreibt neue Karten…";
+try{
+const s=cur;
+const r=await ask(`Du bist ein erfahrener deutscher Flirtcoach und schreibst Übungskarten für einen Schnelldrill.\n${RULES}\nBereich: ${s.tree.name}, Stufe „${s.n}“: ${s.z}\nMuster dieser Stufe: ${s.m.map(m=>m.n+": "+m.i).join(" / ")}\nVorhandene Karten (nicht wiederholen): ${cards(s).map(c=>c.s).join(" | ")}\nSchreibe 6 neue, realistische Karten. Jede Karte ist entweder ein Satz, den sie sagt (in „…“), oder eine kurze Situation ohne Anführungszeichen. Dazu je 2 gute Antworten, wie ein Mann sie natürlich sagen würde, und welches Muster sie zeigen. Nichts Herabsetzendes, nichts sexuell Explizites.\nAntworte nur mit JSON: {"karten":[{"s":"…","g":["…","…"],"p":"Mustername"}]}`,"default");
+const now=extra(s.id),n=now.length;
+const add=(r.karten||[]).filter(k=>k&&typeof k.s==="string"&&Array.isArray(k.g)).slice(0,6).map((k,i)=>({id:s.id+"-x"+(n+i)+"-"+Date.now().toString(36),s:String(k.s),g:k.g.map(String).slice(0,3),p:String(k.p||"")}));
+LS.set("x."+s.id,now.concat(add));
+dq=add.concat(dq);b.textContent=add.length+" neue Karten sind als Nächstes dran";dstat();
+}catch(e){b.textContent=errText(e)}
+b.disabled=false;
+}
+
+let sp={sc:0,diff:LS.get("diff","mittel"),voice:LS.get("voice",false),log:[],busy:false,turn:null,stage:null};
+const DIFF={leicht:"Sie findet ihn sympathisch und ist offen, macht es ihm aber nicht völlig leicht.",mittel:"Sie ist neutral bis leicht interessiert, testet ihn ein bisschen und wird wärmer, wenn er es gut macht, kühler, wenn er bedürftig, langweilig oder plump wirkt.",schwer:"Sie ist zurückhaltend und skeptisch, testet ihn deutlich und geht auch, wenn er sich rechtfertigt, aufdringlich wird oder sie langweilt. Wenn er wirklich gut ist, taut sie langsam auf."};
+const METH={auch:["Das „Auch“","Eigenes kleines Erlebnis anknüpfen, Ball zurückgeben"],vermutung:["Vermutung","Etwas über sie raten statt fragen"],gefuehl:["Gefühlsfrage","Nach dem Gefühl fragen, nicht nach Fakten"],vertiefen:["Nachhaken","Aufgreifen, was sie gesagt hat, und tiefer gehen"],rueckgriff:["Rückgriff","Auf etwas Früheres zurückkommen, Insider bauen"],assoziation:["Freies Assoziieren","Von etwas, das du siehst oder hörst, weiterspringen"],selbst:["Von dir erzählen","Kleine Geschichte oder Meinung von dir"],raten:["Raten lassen","Sie etwas über dich raten lassen"],necken:["Necken oder überspitzen","Spielerisch übertreiben oder aufziehen"],paerchen:["Pärchen-Spiel","So tun, als wärt ihr schon ein Paar"],gelassen:["Test gelassen nehmen","Nicht rechtfertigen: zustimmen, übertreiben, Rückfrage"],kompliment:["Echtes Kompliment","Konkret und mit Grund"],fuehren:["Führen","Konkret vorschlagen: Nummer, Treffen, Ortswechsel"],naehe:["Nähe aufbauen","Kleine Berührung oder Nähe, Signale lesen"],gehen:["Freundlich gehen","Wenn es nicht passt: würdevoll beenden"]};
+
+const mst=LS.get("mstats",{r:0,n:0});
+function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+function shuffle(a){return a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1])}
+function renderSpiel(){
+const s=cur;if(sp.stage!==s.id){sp.stage=s.id;sp.sc=0;sp.log=[];sp.turn=null}
+const z=s.sz[sp.sc];
+document.getElementById("panel").innerHTML=`<div class="spiel">
+${S?"":`<p class="scene">Das Gesprächstraining braucht die KI. Sie steht hier gerade nicht zur Verfügung. Muster und Drill funktionieren trotzdem.</p>`}
+<div class="dset"><label>Lage <select id="scs">${s.sz.map((x,i)=>`<option value="${i}" ${i===sp.sc?"selected":""}>${esc(x.t)}</option>`).join("")}</select></label>${s.sz.length>1?`<button class="ghost" id="srand">Zufällig</button>`:""}</div>
+<div class="note">Wie offen ist sie?</div><div class="chips" id="dfs">${Object.keys(DIFF).map(k=>`<button aria-pressed="${k===sp.diff}" data-k="${k}">${k}</button>`).join("")}</div>
+<p class="scene">${esc(z.s)}</p>
+${V?`<label class="toggle"><input type="checkbox" id="voice" ${sp.voice?"checked":""}> Sie spricht ihre Sätze laut</label>`:""}
+<p class="stat" id="mstat"></p>
+<div class="log" id="log"></div>
+<div id="turn"></div>
+<details class="own" id="own"><summary>Eigene Antwort sprechen oder tippen</summary>
+<div class="row"><textarea id="sin" placeholder="Was sagst du?" ${S?"":"disabled"}></textarea><button class="mic" id="smic" aria-label="Sprechen" ${D?"":"hidden"}><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11z"/></svg></button><button class="prim" id="ssend" ${S?"":"disabled"}>Senden</button></div></details>
+<div class="btns"><button class="ghost" id="sres">Neu starten</button></div>
+</div>`;
+document.getElementById("scs").onchange=e=>{sp.sc=+e.target.value;sp.log=[];sp.turn=null;renderSpiel()};
+{const r=document.getElementById("srand");if(r)r.onclick=()=>{sp.sc=Math.floor(Math.random()*s.sz.length);sp.log=[];sp.turn=null;renderSpiel()}}
+document.getElementById("dfs").onclick=e=>{const b=e.target.closest("button");if(!b)return;sp.diff=b.dataset.k;LS.set("diff",sp.diff);sp.log=[];sp.turn=null;renderSpiel()};
+const v=document.getElementById("voice");if(v)v.onchange=e=>{sp.voice=e.target.checked;LS.set("voice",sp.voice)};
+document.getElementById("ssend").onclick=send;
+document.getElementById("sin").onkeydown=e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();send()}};
+document.getElementById("smic").onclick=()=>toggleDict(document.getElementById("sin"),true);
+document.getElementById("sres").onclick=()=>{sp.log=[];sp.turn=null;renderSpiel()};
+mstat();drawLog();renderTurn();
+if(!sp.log.length&&S&&!sp.busy)step(null);
+}
+function mstat(){const e=document.getElementById("mstat");if(e)e.textContent=mst.n?`Richtige Methode getroffen: ${mst.r} von ${mst.n}`:""}
+function drawLog(){
+const box=document.getElementById("log");if(!box)return;box.innerHTML="";
+for(const m of sp.log){
+if(m.w==="mood"||m.w==="fb"){box.append(el("div","mood",m.t));continue}
+box.append(el("div","msg "+m.w,m.t))}
+}
+function renderTurn(){
+const box=document.getElementById("turn");if(!box)return;box.innerHTML="";
+if(sp.busy){box.append(el("p","note","Sie überlegt…"));return}
+const t=sp.turn;if(!t)return;
+if(t.stimmung==="gegangen"){box.append(el("p","scene","Sie ist gegangen. Starte neu und probier es anders."));return}
+const meth=(t.methoden||[]).filter(m=>METH[m.id]);
+const sentences=(t.saetze||[]).filter(x=>x&&x.t);
+box.append(el("h3","tq","1. Was passt jetzt?"));
+const mo=el("div","opts");box.append(mo);
+const stepB=el("div");box.append(stepB);
+shuffle(meth).forEach(m=>{const b=el("button");b.append(el("b",null,METH[m.id][0]),el("small",null,METH[m.id][1]));b.onclick=()=>{
+if(b.disabled)return;
+[...mo.children].forEach((x,j)=>x.disabled=true);
+const picked=m.passt==="beste";mst.n++;if(picked)mst.r++;LS.set("mstats",mst);mstat();
+[...mo.children].forEach(x=>{const mm=x._m;x.classList.add(mm.passt==="beste"?"richtig":mm.passt==="geht"?"mittel":"falsch");x.append(el("small","why",mm.warum||""))});
+const best=meth.find(x=>x.passt==="beste");
+stepB.append(el("p","note",picked?"Genau. Jetzt der Satz dazu:":`Am besten passt hier: ${best?METH[best.id][0]:""}. Der Satz dazu:`));
+stepB.append(el("h3","tq","2. Wie sagst du es?"));
+const so=el("div","opts");stepB.append(so);
+shuffle(sentences).forEach(x=>{const sb=el("button",null,x.t);sb._x=x;sb.onclick=()=>{
+if(sb.disabled)return;[...so.children].forEach(y=>y.disabled=true);
+[...so.children].forEach(y=>{y.classList.add(y._x.wert==="stark"?"richtig":y._x.wert==="okay"?"mittel":"falsch");y.append(el("small","why",y._x.warum||""))});
+const act=el("div","btns");
+const more=el("button","ghost","5 weitere Beispiele");const list=el("ul","more-list");list.hidden=true;
+more.onclick=()=>{list.hidden=!list.hidden;more.textContent=list.hidden?"5 weitere Beispiele":"Beispiele ausblenden"};
+(t.mehr||[]).forEach(z=>list.append(el("li",null,z)));
+const go=el("button","prim","Weiter mit diesem Satz");go.onclick=()=>step(x.t);
+const strong=sentences.find(y=>y.wert==="stark");
+act.append(go);if(strong&&strong!==x){const g2=el("button","ok","Weiter mit dem starken Satz");g2.onclick=()=>step(strong.t);act.append(g2)}
+act.append(more);stepB.append(act,list);
+};so.append(sb)});
+};b._m=m;mo.append(b)});
+}
+async function step(myLine){
+if(sp.busy||!S)return;
+const z=cur.sz[sp.sc];
+if(myLine)sp.log.push({w:"me",t:myLine});
+sp.busy=true;sp.turn=null;drawLog();renderTurn();
+const hist=sp.log.filter(m=>m.w==="me"||m.w==="her").map(m=>(m.w==="me"?"Er: ":"Sie: ")+m.t).join("\n");
+const chat=z.app||cur.tree.id==="app";
+const cat=Object.entries(METH).map(([k,v])=>k+": "+v[0]+" – "+v[1]).join("\n");
+try{
+const r=await ask(`Du bist ein erfahrener deutscher Flirtcoach und spielst zugleich die Frau in einem Übungsgespräch. Der Mann (Daniel) übt, im richtigen Moment die richtige Methode zu nehmen, ohne lange nachzudenken. Alles auf Deutsch, Alltagssprache.
+
+Lage: ${z.s}${z.st&&!hist?" Ihr erster Satz ist ungefähr: „"+z.st+"“":""}
+Ihre Haltung: ${DIFF[sp.diff]}
+${chat?"Es ist ein Chat in einer Dating-App: kurze Nachrichten wie im Chat.":"Es ist ein Gespräch von Angesicht zu Angesicht."}
+
+${RULES}
+
+Methodenkatalog (id: Name – wofür):
+${cat}
+
+Bisheriges Gespräch:
+${hist||"(noch nichts – sie beginnt oder reagiert auf sein Ansprechen)"}
+
+Aufgaben:
+1. "sie": ihre nächste Zeile, natürlich, 1 bis 2 Sätze, mit eigener Persönlichkeit; reagiert realistisch auf seine letzte Zeile und gibt ihm etwas, woran er anknüpfen kann.
+2. "stimmung": "warm", "neutral", "kühl" oder "gegangen".
+3. "feedback": ein kurzer Satz, wie seine letzte Zeile gewirkt hat (leer, wenn er noch nichts gesagt hat).
+4. "methoden": genau 3 Einträge aus dem Katalog (nur ids von dort) für SEINE nächste Antwort: einer mit "passt":"beste", einer mit "geht", einer mit "falsch" (passt in diesem Moment nicht). Je "warum" in einem kurzen Satz, der den Moment erklärt.
+5. "saetze": 3 mögliche Antworten von ihm mit der besten Methode, wie man sie wirklich sagt: "wert":"stark", "okay" und "schwach" (schwach = typischer Fehler wie rechtfertigen, ausfragen, bedürftig, plump). Je "warum" in einem kurzen Satz.
+6. "mehr": 5 weitere starke, verschiedene Beispielsätze für die beste Methode genau in diesem Moment.
+Grenzen: keine expliziten sexuellen Inhalte. Übergeht er ein Nein oder wird abwertend, wird sie kühl oder geht.
+Antworte nur mit JSON: {"sie":"","stimmung":"","feedback":"","methoden":[{"id":"","passt":"","warum":""}],"saetze":[{"t":"","wert":"","warum":""}],"mehr":[""]}`,"default");
+if(r.feedback&&myLine)sp.log.push({w:"fb",t:"Wirkung: "+String(r.feedback)});
+sp.log.push({w:"her",t:String(r.sie||"…")});
+const mood={warm:"Sie wirkt jetzt wärmer.",kühl:"Sie wirkt kühler."}[r.stimmung];if(mood)sp.log.push({w:"mood",t:mood});
+sp.turn=r;
+if(sp.voice&&V)V.speak(String(r.sie||""),{voice:"airy"}).catch(()=>{});
+}catch(e){sp.log.push({w:"mood",t:errText(e)})}
+sp.busy=false;drawLog();renderTurn();
+const tb=document.getElementById("turn");if(tb)tb.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function send(){const inp=document.getElementById("sin");const t=inp.value.trim();if(!t)return;stopDict();inp.value="";document.getElementById("own").open=false;step(t)}
+let dTarget=null,dBase="",dAuto=false,dOn=false;
+function wireDict(){
+D.onPartial(({text})=>{if(dTarget)dTarget.value=dBase+text});
+D.onFinal(({text})=>{if(dTarget){dBase=dBase+text+" ";dTarget.value=dBase}});
+D.onState(({state})=>{const was=dOn;dOn=state==="listening";document.querySelectorAll(".mic").forEach(m=>m.classList.toggle("on",dOn));if(was&&!dOn&&dAuto&&tab==="spiel"&&sp.voice){dAuto=false;send()}});
+}
+function toggleDict(el,auto){
+if(!D)return;
+if(dOn){D.stop().catch(()=>{});return}
+dTarget=el;dBase=el.value?el.value.trim()+" ":"";dAuto=auto;
+if(V)try{V.stop()}catch(e){}
+D.start().catch(()=>{});
+}
+function stopDict(){if(D&&dOn){dAuto=false;D.stop().catch(()=>{})}}
+
+route();
+}
+{
+const SKIP=["tab","dset","diff","voice"];
+const snap=()=>{const d={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith("ft.")&&!SKIP.includes(k.slice(3))&&k!=="ft._t")d[k]=localStorage.getItem(k)}return d};
+let tm=null;
+window.ftPush=k=>{if(SKIP.includes(k))return;const t=Date.now();try{localStorage.setItem("ft._t",String(t))}catch(e){}clearTimeout(tm);tm=setTimeout(()=>{fetch("/api/stand",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({t,d:snap()})}).catch(()=>{})},1500)};
+let started=false;const go=()=>{if(!started){started=true;startApp()}};
+setTimeout(go,2500);
+fetch("/api/stand").then(r=>{if(r.status===401){location.href="/login";return null}return r.json()}).then(st=>{
+if(st&&st.d){let lt=0;try{lt=+localStorage.getItem("ft._t")||0}catch(e){}
+if(!started&&st.t>lt){try{Object.keys(snap()).forEach(k=>localStorage.removeItem(k));Object.entries(st.d).forEach(([k,v])=>localStorage.setItem(k,v));localStorage.setItem("ft._t",String(st.t))}catch(e){}}}
+}).catch(()=>{}).finally(go);
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js",{updateViaCache:"none"}).catch(()=>{});
+const myBuild=document.querySelector('meta[name="ft-build"]').content;
+const checkBuild=()=>fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(v&&v!==myBuild)location.reload()}).catch(()=>{});
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")checkBuild()});
+checkBuild();
+}
+</script>
+<script type="module">
+const box=document.getElementById("hero");
+const THREE=await import("/three.module.min.js").catch(()=>null);
+if(THREE&&box){
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setPixelRatio(Math.min(devicePixelRatio,2));box.appendChild(r.domElement);
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,100);cam.position.set(0,0,9);
+scene.add(new THREE.HemisphereLight(0xffe0e6,0x2a0a14,1.6));const key=new THREE.DirectionalLight(0xffffff,2.4);key.position.set(3,4,6);scene.add(key);const rim=new THREE.PointLight(0xff5a3c,30,20);rim.position.set(-4,-2,3);scene.add(rim);
+const sh=new THREE.Shape();sh.moveTo(0,-1.5);sh.bezierCurveTo(-.4,-1.1,-2.1,-.2,-2.1,.75);sh.bezierCurveTo(-2.1,1.7,-1.2,2.1,-.65,2.1);sh.bezierCurveTo(-.25,2.1,0,1.75,0,1.45);sh.bezierCurveTo(0,1.75,.25,2.1,.65,2.1);sh.bezierCurveTo(1.2,2.1,2.1,1.7,2.1,.75);sh.bezierCurveTo(2.1,-.2,.4,-1.1,0,-1.5);
+const g=new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:true,bevelThickness:.35,bevelSize:.3,bevelSegments:12,curveSegments:48});g.center();
+const heart=new THREE.Mesh(g,new THREE.MeshPhysicalMaterial({color:0xff5a3c,roughness:.25,metalness:.05,clearcoat:1,clearcoatRoughness:.15,sheen:.6,sheenColor:new THREE.Color(0xffc2b5)}));heart.scale.setScalar(.82);scene.add(heart);
+const N=70,pg=new THREE.SphereGeometry(.05,12,12),pm=new THREE.MeshStandardMaterial({color:0xffd6cc,emissive:0xff5a3c,emissiveIntensity:.6}),dots=new THREE.InstancedMesh(pg,pm,N),seed=[],m=new THREE.Matrix4();
+for(let i=0;i<N;i++)seed.push({a:Math.random()*6.28,rad:2.4+Math.random()*2.2,y:(Math.random()-.5)*3.4,s:.4+Math.random()*1.2,sp:.1+Math.random()*.25});scene.add(dots);
+let tx=0,ty=0,rx=0,ry=0;box.addEventListener("pointermove",e=>{const b=box.getBoundingClientRect();tx=((e.clientX-b.left)/b.width-.5)*.8;ty=((e.clientY-b.top)/b.height-.5)*.5});
+const size=()=>{const w=box.clientWidth,h=box.clientHeight;r.setSize(w,h,false);cam.aspect=w/h;cam.position.z=w<500?10.5:9;cam.updateProjectionMatrix()};const ro=new ResizeObserver(size);ro.observe(box);size();
+let vis=true;new IntersectionObserver(es=>{vis=es[0].isIntersecting}).observe(box);
+const t0=performance.now();
+const frame=now=>{const t=(now-t0)/1000;rx+=(ty-rx)*.05;ry+=(tx-ry)*.05;
+heart.rotation.y=Math.sin(t*.6)*.6+ry;heart.rotation.x=rx;const beat=1+Math.max(0,Math.sin(t*2.4))**8*.08;heart.scale.setScalar(.82*beat);heart.position.y=Math.sin(t*.9)*.08;
+seed.forEach((d,i)=>{const a=d.a+t*d.sp;m.makeScale(d.s,d.s,d.s);m.setPosition(Math.cos(a)*d.rad,d.y+Math.sin(t*.5+i)*.15,Math.sin(a)*d.rad*.6-1);dots.setMatrixAt(i,m)});dots.instanceMatrix.needsUpdate=true;
+r.render(scene,cam)};
+if(still){frame(t0+1500)}else{const loop=now=>{if(vis&&!document.hidden&&!document.getElementById("home").hidden)frame(now);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+}
+</script>
+</body>
+</html>
