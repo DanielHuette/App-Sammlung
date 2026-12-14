@@ -1,0 +1,406 @@
+@import '@fontsource-variable/fraunces';
+@import '@fontsource-variable/figtree';
+
+:root {
+  --paper: #fbf3e4;
+  --paper-deep: #f4e5cb;
+  --card: #fffaf1;
+  --card-raised: #fffdf8;
+  --line: #ead7b6;
+  --line-strong: #d9bd8f;
+  --ink: var(--ink-paper);
+  --ink-soft: var(--ink-soft-paper);
+  --ink-faint: var(--ink-faint-paper);
+  --accent: #98623b;
+  --accent-strong: color-mix(in oklab, var(--accent) 78%, #3d2a18);
+  --accent-strong-paper: color-mix(in oklab, var(--accent) 78%, #3d2a18);
+  --accent-tint: color-mix(in oklab, var(--accent) 13%, var(--card));
+  --accent-wash: color-mix(in oklab, var(--accent) 7%, var(--paper));
+  --gold: #c8973c;
+  --gold-soft: #f3dfb2;
+  --brick: #a5452c;
+  --brick-tint: #f8e1d6;
+  --moss: #5d6b2c;
+  --moss-tint: #ebedd2;
+  --shadow-sm: 0 1px 2px rgb(60 32 10 / 0.14), 0 3px 8px rgb(60 32 10 / 0.12);
+  --shadow: 0 1px 3px rgb(40 20 6 / 0.22), 0 10px 26px rgb(40 20 6 / 0.26);
+  --shadow-pressed: 0 1px 2px rgb(40 20 6 / 0.24), 0 3px 8px rgb(40 20 6 / 0.16);
+  --shadow-lg: 0 2px 6px rgb(40 20 6 / 0.24), 0 22px 52px rgb(40 20 6 / 0.36);
+  --press-shade: rgb(70 38 12 / 0.07);
+  --ink-paper: #3d2a18;
+  --ink-soft-paper: #715540;
+  --ink-faint-paper: #8c6d53;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 24px;
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Figtree Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --tabbar-height: 64px;
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+body {
+  background:
+    radial-gradient(120% 60% at 50% -10%, #fff6e2 0%, transparent 60%),
+    radial-gradient(80% 50% at 100% 100%, var(--accent-wash) 0%, transparent 70%),
+    var(--paper);
+  background-attachment: fixed;
+}
+
+html:has(.shell) {
+  background: #1b110a;
+}
+html:has(.shell) body {
+  background: transparent;
+}
+html:has(.start) {
+  background: #0d0806;
+}
+html:has(.start) body {
+  background: #0d0806;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--ink);
+}
+
+h1 { font-size: 1.75rem; }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.1rem; }
+
+p { margin: 0; }
+
+a { color: var(--accent-strong); }
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button { cursor: pointer; }
+
+:focus-visible {
+  outline: 3px solid color-mix(in oklab, var(--accent) 55%, transparent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--card-raised);
+  color: var(--ink);
+  font-weight: 600;
+  font-size: 0.95rem;
+  transition: transform 120ms ease, background-color 120ms ease, box-shadow 120ms ease;
+  box-shadow: var(--shadow-sm);
+}
+.btn:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+.btn-primary {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--accent) 88%, #fff) 0%, var(--accent) 100%);
+  border-color: var(--accent-strong);
+  color: #fffaf1;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.25) inset, 0 4px 14px color-mix(in oklab, var(--accent) 35%, transparent);
+}
+.btn-quiet {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+  color: var(--accent-strong);
+}
+.btn-danger {
+  background: var(--brick-tint);
+  border-color: color-mix(in oklab, var(--brick) 35%, var(--card));
+  color: var(--brick);
+}
+.btn-small { min-height: 36px; padding: 0.35rem 0.8rem; font-size: 0.875rem; }
+.btn-block { width: 100%; }
+
+.icon-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+}
+.icon-btn:active { background: color-mix(in oklab, currentColor 14%, transparent); }
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+.field > span {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--ink-soft);
+}
+.field small { color: var(--ink-faint); font-size: 0.8rem; }
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0.65rem 0.85rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--card-raised);
+  color: var(--ink);
+  font-size: 1rem;
+}
+.input::placeholder { color: var(--ink-faint); }
+.input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in oklab, var(--accent) 22%, transparent); }
+textarea.input { min-height: 110px; resize: vertical; line-height: 1.45; }
+
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--accent-tint);
+  color: var(--accent-strong);
+  white-space: nowrap;
+}
+.muted { color: var(--ink-soft); }
+.faint { color: var(--ink-faint); font-size: 0.85rem; }
+.error-text { color: var(--brick); font-size: 0.9rem; }
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--paper-deep);
+  border: 1px solid var(--line);
+}
+.segmented button {
+  min-height: 36px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  font-weight: 600;
+  font-size: 0.9rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+.segmented button[aria-pressed='true'] {
+  background: var(--card-raised);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+.fab {
+  position: fixed;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(var(--tabbar-height) + var(--safe-bottom) + 16px);
+  z-index: 20;
+  min-height: 56px;
+  padding: 0 1.3rem;
+  font-size: 1rem;
+  box-shadow: var(--shadow-lg);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0.75rem;
+}
+.section-title h2 { font-size: 1.15rem; }
+
+.empty {
+  padding: 2rem 1.25rem;
+  text-align: center;
+  color: var(--ink-soft);
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--radius);
+  background: color-mix(in oklab, var(--card) 70%, transparent);
+}
+
+.buehne-text {
+  --ink: #fff6e8;
+  --ink-soft: #f3e4cc;
+  --ink-faint: #ead8bc;
+  --accent-strong: color-mix(in oklab, var(--accent) 20%, #ffeed6);
+  color: var(--ink);
+}
+.buehne-text .empty {
+  background: color-mix(in oklab, var(--card) 92%, transparent);
+}
+.buehne-text :where(.card, .input, .segmented, .btn:not(.btn-quiet), .empty, .chip, .flaeche, .toast, [role='dialog'], .svelte-flow__node, .svelte-flow__controls) {
+  --ink: var(--ink-paper);
+  --ink-soft: var(--ink-soft-paper);
+  --ink-faint: var(--ink-faint-paper);
+  --accent-strong: var(--accent-strong-paper);
+  color: var(--ink);
+}
+
+:where(button, .btn, .tippbar) {
+  position: relative;
+}
+.btn,
+.tippbar,
+.segmented button,
+.icon-btn {
+  transition: transform 120ms ease, box-shadow 120ms ease, background-color 120ms ease;
+}
+.btn:not(:disabled):active,
+.tippbar:not(:has(.tippbar-flaeche)):active,
+.tippbar:has(.tippbar-flaeche:active) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: var(--shadow-pressed), inset 0 0 0 999px var(--press-shade);
+}
+.btn-quiet:not(:disabled):active {
+  box-shadow: inset 0 0 0 999px color-mix(in oklab, currentColor 10%, transparent);
+}
+.segmented button:active {
+  transform: translateY(1px) scale(0.985);
+  box-shadow: inset 0 0 0 999px var(--press-shade);
+}
+
+.ripple-huelle {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+.ripple-welle {
+  position: absolute;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgb(255 228 172 / 0.6) 0%, rgb(255 206 130 / 0.28) 45%, rgb(255 206 130 / 0) 70%);
+  transform: scale(0.08);
+  opacity: 1;
+  animation: lichtwelle 500ms cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
+}
+@keyframes lichtwelle {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.mit-hinweis {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.hinweis-blase {
+  position: fixed;
+  z-index: 2000;
+  max-width: min(78vw, 280px);
+  padding: 0.5rem 0.7rem;
+  border-radius: 12px;
+  background: #fff8ec;
+  color: var(--ink-paper);
+  border: 1px solid var(--line-strong);
+  box-shadow: var(--shadow-lg);
+  font-size: 0.86rem;
+  font-weight: 500;
+  line-height: 1.35;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 120ms ease, transform 120ms ease;
+}
+.hinweis-blase.unten {
+  transform: translateY(-4px);
+}
+.hinweis-blase.sichtbar {
+  opacity: 1;
+  transform: none;
+}
+.hinweis-blase::after {
+  content: '';
+  position: absolute;
+  left: calc(var(--pfeil-x, 50%) - 6px);
+  bottom: -7px;
+  width: 12px;
+  height: 12px;
+  background: inherit;
+  border-right: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  transform: rotate(45deg);
+}
+.hinweis-blase.unten::after {
+  top: -7px;
+  bottom: auto;
+  transform: rotate(225deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .btn:not(:disabled):active,
+  .tippbar:not(:has(.tippbar-flaeche)):active,
+  .tippbar:has(.tippbar-flaeche:active),
+  .segmented button:active {
+    transform: none;
+  }
+}

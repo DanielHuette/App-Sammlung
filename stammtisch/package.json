@@ -1,0 +1,48 @@
+{
+  "name": "ki-stammtisch-muenster",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "build:lokal": "vite build --mode lokal",
+    "preview": "vite preview --host 127.0.0.1 --port 4173",
+    "check": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "test": "vitest run",
+    "lokal:db": "bash scripts/lokal/datenbank.sh",
+    "lokal:api": "node scripts/lokal/api.mjs",
+    "pruefung": "node scripts/pruefung/ablaeufe.mjs",
+    "pruefung:rechte": "node scripts/pruefung/rechte.mjs",
+    "lokal:funktionen": "SUPABASE_URL=http://127.0.0.1:54321 SUPABASE_ANON_KEY=lokal SUPABASE_SERVICE_ROLE_KEY=lokal-geheim LINKVORSCHAU_INTERNE_ADRESSEN=ja deno run -A --config supabase/functions/deno.json scripts/lokal/funktionen.ts",
+    "pruefung:datenbank": "node scripts/pruefung/datenbank.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "5.3.0",
+    "@fontsource-variable/fraunces": "5.3.0",
+    "@lucide/svelte": "1.65.0",
+    "@supabase/supabase-js": "2.118.0",
+    "@xyflow/svelte": "1.7.0",
+    "idb-keyval": "6.3.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.4.299",
+    "three": "0.182.0"
+  },
+  "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.1",
+    "@tsconfig/svelte": "5.0.5",
+    "@types/node": "22.20.5",
+    "@types/three": "0.182.0",
+    "pg": "8.10.0",
+    "svelte": "5.57.3",
+    "svelte-check": "4.7.7",
+    "typescript": "6.0.3",
+    "vite": "8.3.5",
+    "vite-plugin-pwa": "2.0.0",
+    "vitest": "5.0.5",
+    "workbox-window": "7.4.1"
+  }
+}
